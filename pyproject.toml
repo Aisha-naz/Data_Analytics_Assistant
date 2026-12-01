@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-analytics-assistant"
+version = "0.1.0"
+description = "Multi-Agent Natural-Language Data Analytics Assistant: A Safe, Read-Only Data Analyst Built with CrewAI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "crewai>=0.80.0",
+    "openai>=1.50.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "sqlglot>=25.0.0",
+    "sqlalchemy>=2.0.30",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "plotly>=5.22.0",
+    "streamlit>=1.38.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-v --tb=short"

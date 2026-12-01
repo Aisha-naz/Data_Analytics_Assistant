@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+
+# Generated database & local artifacts
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/raw/*.csv
+evaluation/results/
