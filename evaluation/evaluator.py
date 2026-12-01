@@ -89,20 +89,18 @@ def _cells_equal(a: Any, b: Any, tol: float = 1e-2) -> bool:
     return na == nb
 
 
-def _canonical_row_tuple(row: dict[str, Any]) -> tuple[Any, ...]:
+def _sort_key_element(x: Any) -> tuple[int, float | str]:
+    if x is None:
+        return (0, "")
+    if isinstance(x, float):
+        return (1, round(x, 2))
+    return (2, str(x))
+
+
+def _canonical_row_tuple(row: dict[str, Any]) -> tuple[tuple[int, str], ...]:
     """Extract column-name-independent sorted signature for row matching."""
-    vals = list(row.values())
-    normalized = [_normalize_cell(v) for v in vals]
-    # Sort mixed types deterministically using (type_rank, str_or_num)
-    return tuple(
-        sorted(
-            normalized,
-            key=lambda x: (
-                0 if x is None else (1 if isinstance(x, float) else 2),
-                0.0 if x is None else (round(x, 2) if isinstance(x, float) else str(x)),
-            ),
-        )
-    )
+    normalized = [_normalize_cell(v) for v in row.values()]
+    return tuple(sorted(_sort_key_element(v) for v in normalized))
 
 
 def compare_result_rows(

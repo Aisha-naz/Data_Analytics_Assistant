@@ -2,9 +2,6 @@
 
 **A Safe, Read-Only Data Analyst Built with CrewAI**
 
-> **Course:** MSCS-II — Agentic AI (Prof. Dr. Ghulam Mujtaba, Sukkur IBA University)  
-> **Submitted by:** Aqsa Azam (221-26-0030) & Aisha Naz (221-26-0010)
-
 ---
 
 ## Overview
