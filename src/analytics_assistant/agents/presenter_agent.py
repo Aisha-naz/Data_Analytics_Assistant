@@ -68,8 +68,11 @@ def build_presenter_task(
             f"Validated read-only result snapshot:\n{snapshot_json}\n\n"
             "Instructions:\n"
             "1. If the data has >= 2 rows suitable for visualization (bar for categories, line for "
-            "time series, scatter for correlation, pie for share breakdown), call `create_chart`.\n"
-            "2. Write a concise plain-language answer citing ONLY numbers and labels present in the snapshot.\n"
+            "time series, scatter for correlation, pie for share breakdown), call `create_chart`. "
+            "For category breakdowns, calling `create_chart` with `bar` will also generate a "
+            "percentage pie chart (or you may call `create_chart` with `pie` explicitly).\n"
+            "2. Write a concise, well-formatted plain-language summary listing key category labels "
+            "and exact formatted numbers (e.g. `1,255,695.13`) citing ONLY values present in the snapshot.\n"
             "3. Mention if results were truncated at the 1,000-row safety cap."
         ),
         expected_output=(

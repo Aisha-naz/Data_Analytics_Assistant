@@ -55,13 +55,83 @@ def test_run_sql_and_create_chart_with_trace(sample_db_path: Path) -> None:
             )
         )
         assert chart_res["status"] == "ok"
+        assert chart_res["companion_pie_created"] is True
         assert trace.chart_json is not None
         assert "Orders by Status" in trace.chart_json
+        assert [c["chart_type"] for c in trace.charts] == ["bar", "pie"]
+
+        pie_spec = json.loads(trace.charts[1]["chart_json"])
+        pie_trace = pie_spec["data"][0]
+        assert pie_trace["type"] == "pie"
+        assert "%{customdata}" in pie_trace["hovertemplate"]
+        assert "%{percent}" in pie_trace["hovertemplate"]
 
         ask_res = json.loads(
             ask_user_impl("Which timeframe?", '["2017", "2018", "All time"]')
         )
         assert ask_res["status"] == "clarification_requested"
         assert trace.clarification_question == "Which timeframe?"
+    finally:
+        reset_current_trace(token)
+
+
+def test_time_series_bar_does_not_auto_add_pie() -> None:
+    trace = RunTrace()
+    token = set_current_trace(trace)
+    try:
+        rows = [
+            {"order_month": "2017-01", "revenue": 1000.50},
+            {"order_month": "2017-02", "revenue": 1500.75},
+        ]
+        res = json.loads(
+            create_chart_impl(
+                chart_type="bar",
+                x_col="order_month",
+                y_col="revenue",
+                title="Monthly Revenue",
+                rows=rows,
+            )
+        )
+        assert res["status"] == "ok"
+        assert res["companion_pie_created"] is False
+        assert len(trace.charts) == 1
+    finally:
+        reset_current_trace(token)
+
+
+def test_bar_with_color_col_same_as_x_still_adds_powdered_pie() -> None:
+    from analytics_assistant.tools.chart_tools import POWDER_PALETTE
+
+    trace = RunTrace()
+    token = set_current_trace(trace)
+    try:
+        rows = [
+            {"category": "health_beauty", "revenue": 1255695.13},
+            {"category": "watches_gifts", "revenue": 1198185.21},
+            {"category": "bed_bath_table", "revenue": 1035964.06},
+        ]
+        res = json.loads(
+            create_chart_impl(
+                chart_type="bar",
+                x_col="category",
+                y_col="revenue",
+                title="Top Categories by Revenue",
+                color_col="category",
+                rows=rows,
+            )
+        )
+        assert res["status"] == "ok"
+        assert res["companion_pie_created"] is True
+        assert [c["chart_type"] for c in trace.charts] == ["bar", "pie"]
+
+        bar_spec = json.loads(trace.charts[0]["chart_json"])
+        assert bar_spec["data"][0]["marker"]["color"] == POWDER_PALETTE[:3]
+
+        pie_spec = json.loads(trace.charts[1]["chart_json"])
+        assert pie_spec["data"][0]["customdata"] == [
+            "1,255,695.13",
+            "1,198,185.21",
+            "1,035,964.06",
+        ]
     finally:
         reset_current_trace(token)

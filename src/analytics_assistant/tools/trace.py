@@ -22,6 +22,7 @@ class RunTrace:
     last_analysis: dict[str, Any] | None = None
     chart_json: str | None = None
     chart_title: str = ""
+    charts: list[dict[str, str]] = field(default_factory=list)
     clarification_question: str | None = None
     clarification_options: list[str] = field(default_factory=list)
     validator_approved: bool = False

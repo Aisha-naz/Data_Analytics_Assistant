@@ -38,6 +38,7 @@ from analytics_assistant.guardrails.output_guardrail import (
     ensure_validator_approved,
     mask_rows,
 )
+from analytics_assistant.tools.chart_tools import ensure_companion_pie_chart
 from analytics_assistant.tools.trace import (
     RunTrace,
     reset_current_trace,
@@ -75,6 +76,7 @@ class AnalyticsFlowState(BaseModel):
     analysis_result: dict[str, Any] | None = None
     chart_json: str | None = None
     chart_title: str = ""
+    charts: list[dict[str, str]] = Field(default_factory=list)
     final_answer: str = ""
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
     error_message: str = ""
@@ -389,8 +391,10 @@ class AnalyticsFlow(Flow[AnalyticsFlowState]):
                 "See the data table and SQL query below."
             )
 
+        ensure_companion_pie_chart(self.trace)
         self.state.chart_json = self.trace.chart_json
         self.state.chart_title = self.trace.chart_title
+        self.state.charts = list(self.trace.charts)
         self.state.tool_calls = list(self.trace.tool_calls)
         return "done"
 
