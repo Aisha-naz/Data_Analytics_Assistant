@@ -16,6 +16,12 @@ from analytics_assistant.db.connection import (
     ReadOnlySQLiteExecutor,
 )
 from analytics_assistant.flows.analytics_flow import AnalyticsFlowState, run_analytics_query
+from analytics_assistant.ui.chat_history import (
+    delete_chat,
+    list_chats_for_db,
+    new_chat_id,
+    save_chat,
+)
 
 EXAMPLE_QUESTIONS: dict[str, list[str]] = {
     "Answerable": [
@@ -272,6 +278,25 @@ ALIGNMENT_CSS = """
     gap: 10px;
     margin: 8px 0 6px 0;
 }
+[class*="st-key-open_chat_"] button {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    overflow: hidden !important;
+}
+[class*="st-key-open_chat_"] button p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[class*="st-key-open_chat_"] button[kind="primary"] {
+    background-color: #e6f2ee !important;
+    border-color: #9ec4b7 !important;
+    color: #265143 !important;
+}
+[class*="st-key-delete_chat_"] button:hover {
+    border-color: #d98177 !important;
+    color: #b43c32 !important;
+}
 .chat-avatar-wrap {
     flex-shrink: 0;
     display: flex;
@@ -323,6 +348,8 @@ flowchart LR
 def _init_session_state() -> None:
     if "messages" not in st.session_state:
         st.session_state.messages = []
+    if "current_chat_id" not in st.session_state:
+        st.session_state.current_chat_id = new_chat_id()
     if "pending_prompt" not in st.session_state:
         st.session_state.pending_prompt = None
     if "database_connected" not in st.session_state:
@@ -608,6 +635,7 @@ def _render_connection_page(settings) -> None:
                         previous_path = st.session_state.active_database_path
                         if previous_path and Path(previous_path).resolve() != candidate.resolve():
                             st.session_state.messages = []
+                            st.session_state.current_chat_id = new_chat_id()
                         st.session_state.active_database_path = str(candidate.resolve())
                         st.session_state.database_tables = list(tables)
                         st.session_state.database_connected = True
@@ -647,6 +675,67 @@ def _render_chat_page(settings) -> None:
         if not settings.openai_api_key:
             st.warning("Add `OPENAI_API_KEY` to `.env` to enable live agent responses.")
         st.divider()
+        if st.button(
+            ":material/add: New chat",
+            key="new_chat_button",
+            width="stretch",
+        ):
+            if st.session_state.messages:
+                save_chat(
+                    st.session_state.current_chat_id,
+                    active_path,
+                    st.session_state.messages,
+                )
+            st.session_state.messages = []
+            st.session_state.pending_prompt = None
+            st.session_state.current_chat_id = new_chat_id()
+            st.rerun()
+
+        saved_chats = list_chats_for_db(active_path)
+        st.subheader("Chat history")
+        if not saved_chats:
+            st.caption("No saved chats for this database yet.")
+        else:
+            st.caption(f"Saved chats ({len(saved_chats)}/20)")
+            for chat in saved_chats:
+                chat_id = chat["id"]
+                is_active = chat_id == st.session_state.current_chat_id
+                col_open, col_del = st.columns([0.8, 0.2], gap="small")
+                with col_open:
+                    if st.button(
+                        chat.get("title", "Untitled chat"),
+                        key=f"open_chat_{chat_id}",
+                        type="primary" if is_active else "secondary",
+                        width="stretch",
+                    ):
+                        if (
+                            st.session_state.messages
+                            and st.session_state.current_chat_id != chat_id
+                        ):
+                            save_chat(
+                                st.session_state.current_chat_id,
+                                active_path,
+                                st.session_state.messages,
+                            )
+                        st.session_state.current_chat_id = chat_id
+                        st.session_state.messages = list(chat.get("messages", []))
+                        st.session_state.pending_prompt = None
+                        st.rerun()
+                with col_del:
+                    if st.button(
+                        ":material/delete:",
+                        key=f"delete_chat_{chat_id}",
+                        help="Delete this chat",
+                        width="stretch",
+                    ):
+                        delete_chat(chat_id)
+                        if is_active:
+                            st.session_state.messages = []
+                            st.session_state.pending_prompt = None
+                            st.session_state.current_chat_id = new_chat_id()
+                        st.rerun()
+
+        st.divider()
         st.subheader("Example questions")
         if {"orders", "order_items", "order_payments"}.issubset(
             st.session_state.database_tables
@@ -668,11 +757,6 @@ def _render_chat_page(settings) -> None:
                     width="stretch",
                 ):
                     st.session_state.pending_prompt = question
-        st.divider()
-        if st.button("Clear conversation", width="stretch"):
-            st.session_state.messages = []
-            st.session_state.pending_prompt = None
-            st.rerun()
     st.markdown(
         """
         <section class="chat-welcome">
@@ -724,6 +808,12 @@ def _render_chat_page(settings) -> None:
         payload = _state_to_message_payload(state)
         _render_assistant_payload(payload, msg_idx=len(st.session_state.messages))
         st.session_state.messages.append(payload)
+        save_chat(
+            st.session_state.current_chat_id,
+            active_path,
+            st.session_state.messages,
+        )
+        st.rerun()
 
 
 def render_app() -> None:
