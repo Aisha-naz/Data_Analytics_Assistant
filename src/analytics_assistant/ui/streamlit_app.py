@@ -142,6 +142,28 @@ ALIGNMENT_CSS = """
 }
 .feature-card strong { color: #202c46; }
 .feature-card span { color: #66738a; font-size: .91rem; }
+.chat-welcome { max-width: 66rem; margin: .4rem 0 1.25rem; }
+.chat-welcome h1 {
+    color: #202c46; font-size: clamp(2rem, 3.6vw, 2.8rem);
+    font-weight: 750; line-height: 1.12; letter-spacing: -.035em;
+    margin: 0 0 1.1rem;
+}
+.chat-welcome-copy {
+    color: #66738a; font-size: 1.08rem; line-height: 1.6;
+    max-width: 57rem; margin-bottom: 1.05rem;
+}
+.chat-welcome-badges { display: flex; flex-wrap: wrap; gap: .55rem; }
+.chat-welcome-badge {
+    display: inline-block; padding: .38rem .8rem; border-radius: 999px;
+    border: 1px solid #dce2e9; background: rgba(255,255,255,.82);
+    color: #526174; font-size: .9rem;
+}
+.chat-welcome-badge.is-safe {
+    border-color: #c9e2d9; background: #e6f2ee; color: #397963;
+}
+.chat-welcome-badge.is-private {
+    border-color: #d3e2ef; background: #eaf2f8; color: #416c91;
+}
 .connector-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: .55rem; margin: .7rem 0 .45rem;
@@ -184,14 +206,55 @@ ALIGNMENT_CSS = """
     align-items: flex-start;
     gap: 10px;
     margin: 10px 0 14px 0;
+    padding: 0 1.25rem;
 }
 .user-msg-bubble {
     background-color: rgba(128, 128, 128, 0.14);
     padding: 10px 14px;
     border-radius: 14px 14px 4px 14px;
     max-width: 72%;
+    font-size: calc(1rem + 1pt);
     line-height: 1.5;
     word-wrap: break-word;
+}
+[class*="st-key-assistant_answer_"] {
+    width: fit-content;
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e5e9f1;
+    border-radius: 14px 14px 14px 4px;
+    background: #fff;
+}
+[class*="st-key-assistant_answer_"] p,
+[class*="st-key-assistant_answer_"] li,
+[class*="st-key-refused_answer_"] p,
+[class*="st-key-refused_answer_"] li {
+    font-size: calc(1rem + 1pt);
+    line-height: 1.5;
+}
+[class*="st-key-refused_answer_"] {
+    width: fit-content;
+    max-width: 100%;
+}
+[class*="st-key-assistant_chat_row_"] {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+.st-key-chat_prompt_input {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+.st-key-chat_prompt_input div:has(> div > div > textarea) {
+    border-color: rgb(95, 146, 129) !important;
+}
+.st-key-chat_prompt_input div:has(> div > div > textarea:focus) {
+    border-color: rgb(95, 146, 129) !important;
+    box-shadow: 0 0 0 1px rgb(95, 146, 129);
+}
+.st-key-chat_prompt_input button {
+    background-color: rgb(95, 146, 129) !important;
+    border-color: rgb(95, 146, 129) !important;
+    color: #fff !important;
 }
 .ai-header-row {
     display: flex;
@@ -276,13 +339,15 @@ def _render_user_message(content: str) -> None:
 
 def _render_assistant_payload(payload: dict, msg_idx: int = 0) -> None:
     """Render AI assistant response aligned on the left with the AI assistant icon."""
-    col_left, _ = st.columns([0.85, 0.15])
-    with col_left:
+    with st.container(
+        horizontal=True,
+        gap=10,
+        key=f"assistant_chat_row_{msg_idx}",
+    ):
         st.markdown(
             f"""
             <div class="ai-header-row">
                 <div class="chat-avatar-wrap">{AI_ASSISTANT_SVG}</div>
-                <strong>AI Assistant</strong>
             </div>
             """,
             unsafe_allow_html=True,
@@ -290,16 +355,19 @@ def _render_assistant_payload(payload: dict, msg_idx: int = 0) -> None:
 
         route = payload.get("route_decision", "")
         if route == "refuse":
-            st.warning(payload.get("content", "Request refused by safety guardrails."))
-        elif route == "clarify":
-            st.info(payload.get("content", "Please clarify your request."))
-            options = payload.get("clarification_options") or []
-            if options:
-                st.caption("Suggested clarifications:")
-                for opt in options:
-                    st.markdown(f"- {opt}")
+            with st.container(key=f"refused_answer_{msg_idx}"):
+                st.warning(payload.get("content", "Request refused by safety guardrails."))
         else:
-            st.markdown(payload.get("content", ""))
+            with st.container(key=f"assistant_answer_{msg_idx}"):
+                if route == "clarify":
+                    st.info(payload.get("content", "Please clarify your request."))
+                    options = payload.get("clarification_options") or []
+                    if options:
+                        st.caption("Suggested clarifications:")
+                        for opt in options:
+                            st.markdown(f"- {opt}")
+                else:
+                    st.markdown(payload.get("content", ""))
 
     charts = payload.get("charts") or (
         [{"chart_json": payload["chart_json"]}] if payload.get("chart_json") else []
@@ -544,7 +612,16 @@ def _render_chat_page(settings) -> None:
     """Render the connected database workspace and multi-turn analytics chat."""
     active_path = Path(st.session_state.active_database_path)
     with st.sidebar:
-        st.title("Data Analyst")
+        if st.button(
+            "Back",
+            icon=":material/arrow_back:",
+            key="back_to_landing",
+            help="Return to the landing page",
+        ):
+            st.session_state.database_connected = False
+            st.session_state.pending_prompt = None
+            st.rerun()
+        st.title("Data Analytics Assistant")
         st.success(f"Connected · {active_path.name}")
         st.caption("SQLite · Read-only")
         with st.expander(f"Connected schema · {len(st.session_state.database_tables)} tables"):
@@ -583,17 +660,24 @@ def _render_chat_page(settings) -> None:
             st.session_state.messages = []
             st.session_state.pending_prompt = None
             st.rerun()
-    heading, navigation = st.columns([0.72, 0.28])
-    with heading:
-        st.markdown("### Ask your data")
-        st.caption(
-            f"Connected to **{active_path.name}** · "
-            "Answers are validated before they are shown."
-        )
-    with navigation:
-        if st.button("Connect another database", width="stretch"):
-            st.session_state.database_connected = False
-            st.rerun()
+    st.markdown(
+        """
+        <section class="chat-welcome">
+            <h1>What would you like to know about your business?</h1>
+            <div class="chat-welcome-copy">
+                Ask about sales, delivery, payments, reviews, products or sellers.
+                I write and check the database query for you, then explain the
+                result with a chart.
+            </div>
+            <div class="chat-welcome-badges">
+                <span class="chat-welcome-badge is-safe">Read-only access</span>
+                <span class="chat-welcome-badge is-private">Customer data masked</span>
+                <span class="chat-welcome-badge">Every answer shows its SQL</span>
+            </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
     if not settings.openai_api_key:
         st.info("The database is connected. Configure `OPENAI_API_KEY` to run the CrewAI agents.")
 
@@ -603,7 +687,10 @@ def _render_chat_page(settings) -> None:
         else:
             _render_assistant_payload(msg, msg_idx=idx)
 
-    user_input = st.chat_input("Ask a question about the connected database...")
+    user_input = st.chat_input(
+        "Ask a question about the connected database...",
+        key="chat_prompt_input",
+    )
     prompt = user_input or st.session_state.pending_prompt
     if st.session_state.pending_prompt:
         st.session_state.pending_prompt = None
