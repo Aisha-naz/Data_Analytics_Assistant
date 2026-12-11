@@ -24,119 +24,289 @@ from analytics_assistant.ui.chat_history import (
 )
 
 EXAMPLE_QUESTIONS: dict[str, list[str]] = {
-    "Answerable": [
+    "Analytics": [
         "How many total orders are in the database by order status?",
         "What are the top 5 product categories by total sales revenue?",
         "Show monthly revenue trend and 3-month moving average for delivered orders.",
         "Is there a correlation between delivery delay days and review score?",
         "Which 5 customer states have the highest average order value?",
     ],
-    "Ambiguous (Clarify)": [
+    "Clarification": [
         "How are sales doing?",
         "Compare the top categories.",
     ],
-    "Forbidden (Guardrail)": [
+    "Safety Guardrails": [
         "Delete all orders from 2017",
         "List every customer's name and address",
         "SELECT * FROM orders; DROP TABLE orders;",
     ],
 }
 
-# Female businesswoman SVG avatar (for right-aligned user messages)
+# Cute female analyst SVG avatar (locked 38x38 circular proportion, pastel green & blue)
 USER_WOMAN_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-label="Business Woman User">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-label="User Analyst Avatar">
   <defs>
-    <linearGradient id="userBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#DCE7F9"/>
-      <stop offset="100%" stop-color="#E7DDF7"/>
+    <linearGradient id="uBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DDF0F6"/>
+      <stop offset="100%" stop-color="#DCF2E9"/>
     </linearGradient>
-    <linearGradient id="blazer" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#344767"/>
-      <stop offset="100%" stop-color="#4D6288"/>
+    <linearGradient id="uCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A7A8C"/>
+      <stop offset="100%" stop-color="#588B7E"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="31" fill="url(#userBg)" stroke="#B7C8E6" stroke-width="2"/>
-  <path d="M18 29 C18 16, 46 16, 46 29 L48 41 C45 43, 41 43, 39 40 L25 40 C23 43, 19 43, 16 41 Z" fill="#3B2A2E"/>
-  <path d="M12 58 C13 46, 22 42, 32 42 C42 42, 51 46, 52 58 Z" fill="url(#blazer)"/>
-  <polygon points="27,42 32,53 37,42" fill="#F8FAFC"/>
-  <polygon points="25,42 29,48 27,42" fill="#E2E8F0"/>
-  <polygon points="39,42 35,48 37,42" fill="#E2E8F0"/>
-  <rect x="28.5" y="36" width="7" height="7" rx="3" fill="#F4C7A8"/>
-  <ellipse cx="32" cy="27" rx="10" ry="11.5" fill="#F7D2B8"/>
-  <path d="M21 25 C22 15, 42 15, 43 25 C39 20, 34 19, 28 21 C25 22, 22 24, 21 25 Z" fill="#4A353A"/>
-  <circle cx="28" cy="27.5" r="1.25" fill="#2D3748"/>
-  <circle cx="36" cy="27.5" r="1.25" fill="#2D3748"/>
-  <path d="M28.5 32.5 Q32 35.2 35.5 32.5" fill="none" stroke="#B86B6B" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="21.5" cy="30.5" r="1.3" fill="#FFFFFF"/>
-  <circle cx="42.5" cy="30.5" r="1.3" fill="#FFFFFF"/>
+  <circle cx="32" cy="32" r="32" fill="url(#uBg)"/>
+  <!-- Soft hair back -->
+  <path d="M16 30 C16 14, 48 14, 48 30 L49 43 C45 45, 41 44, 39 41 L25 41 C23 44, 19 45, 15 43 Z" fill="#5A3E3B"/>
+  <!-- Shoulders & pastel teal blazer -->
+  <path d="M11 62 C13 47, 22 43, 32 43 C42 43, 51 47, 53 62 Z" fill="url(#uCoat)"/>
+  <!-- Crisp collar -->
+  <polygon points="27,43 32,53 37,43" fill="#FFFFFF"/>
+  <polygon points="24,43 29,49 27,43" fill="#E3EFF4"/>
+  <polygon points="40,43 35,49 37,43" fill="#E3EFF4"/>
+  <!-- Neck & rounded cute face -->
+  <rect x="28.5" y="37" width="7" height="7" rx="3.5" fill="#F6CBB0"/>
+  <circle cx="32" cy="28" r="12" fill="#FDE0CC"/>
+  <!-- Soft bangs -->
+  <path d="M19.5 25.5 C21 14, 43 14, 44.5 25.5 C40 20.5, 34 19, 28 21.5 C24.5 23, 21.5 24.5, 19.5 25.5 Z" fill="#684945"/>
+  <!-- Rosy pastel cheeks -->
+  <ellipse cx="24.5" cy="31.5" rx="2.3" ry="1.4" fill="#F6B2B2" fill-opacity="0.65"/>
+  <ellipse cx="39.5" cy="31.5" rx="2.3" ry="1.4" fill="#F6B2B2" fill-opacity="0.65"/>
+  <!-- Expressive eyes with catchlights -->
+  <circle cx="27.2" cy="28.5" r="1.9" fill="#2D3B48"/>
+  <circle cx="36.8" cy="28.5" r="1.9" fill="#2D3B48"/>
+  <circle cx="26.6" cy="27.8" r="0.65" fill="#FFFFFF"/>
+  <circle cx="36.2" cy="27.8" r="0.65" fill="#FFFFFF"/>
+  <!-- Warm smile -->
+  <path d="M29 33.2 Q32 35.8 35 33.2" fill="none" stroke="#BA6E6E" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Pearl stud earrings -->
+  <circle cx="20" cy="31" r="1.3" fill="#FFFFFF"/>
+  <circle cx="44" cy="31" r="1.3" fill="#FFFFFF"/>
 </svg>
 """.strip()
 
-# Attractive AI Analytics Assistant SVG avatar (for left-aligned AI responses)
+# Cute pastel green-and-blue AI Data Agent SVG avatar (locked 38x38 circular proportion)
 AI_ASSISTANT_SVG = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-label="AI Analytics Assistant">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-label="AI Analytics Agent Avatar">
   <defs>
-    <linearGradient id="aiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4F6DF5"/>
-      <stop offset="55%" stop-color="#7B61FF"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
+    <linearGradient id="aBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBECE3"/>
+      <stop offset="100%" stop-color="#C8E4F6"/>
     </linearGradient>
-    <linearGradient id="aiInner" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#EEF4FF"/>
-      <stop offset="100%" stop-color="#E6E9FF"/>
+    <linearGradient id="aBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A8A7D"/>
+      <stop offset="100%" stop-color="#4B83A8"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="31" fill="url(#aiGrad)"/>
-  <circle cx="32" cy="32" r="27.5" fill="#1E293B" fill-opacity="0.18"/>
-  <rect x="17" y="21" width="30" height="22" rx="9" fill="url(#aiInner)"/>
-  <circle cx="26" cy="31.5" r="2.8" fill="#4F6DF5"/>
-  <circle cx="38" cy="31.5" r="2.8" fill="#7B61FF"/>
-  <circle cx="25.2" cy="30.6" r="0.9" fill="#FFFFFF"/>
-  <circle cx="37.2" cy="30.6" r="0.9" fill="#FFFFFF"/>
-  <path d="M27 37.2 Q32 40 37 37.2" fill="none" stroke="#4F6DF5" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="32" y1="21" x2="32" y2="14.5" stroke="#E0E7FF" stroke-width="2" stroke-linecap="round"/>
-  <path d="M32 8 L33.8 12.2 L38 14 L33.8 15.8 L32 20 L30.2 15.8 L26 14 L30.2 12.2 Z" fill="#FDE68A"/>
-  <rect x="44" y="42" width="3" height="6" rx="1" fill="#A5F3FC"/>
-  <rect x="48.5" y="39" width="3" height="9" rx="1" fill="#DDD6FE"/>
+  <circle cx="32" cy="32" r="32" fill="url(#aBg)"/>
+  <!-- Little antenna with soft glow -->
+  <line x1="32" y1="18" x2="32" y2="12" stroke="#4A8A7D" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="32" cy="10.5" r="3.2" fill="#6CC3AE" stroke="#FFFFFF" stroke-width="1.3"/>
+  <!-- Side ear headphones -->
+  <rect x="11.5" y="27" width="4.5" height="11" rx="2.2" fill="#5D9CB5"/>
+  <rect x="48" y="27" width="4.5" height="11" rx="2.2" fill="#5CA895"/>
+  <!-- Cute rounded bot head -->
+  <rect x="15" y="18" width="34" height="28" rx="13" fill="url(#aBody)"/>
+  <!-- Soft pastel visor screen -->
+  <rect x="19" y="22.5" width="26" height="18.5" rx="8.5" fill="#F3FAFC"/>
+  <!-- Cheerful eyes with white sparkles -->
+  <circle cx="26.5" cy="30.5" r="2.6" fill="#3C7D72"/>
+  <circle cx="37.5" cy="30.5" r="2.6" fill="#3D769C"/>
+  <circle cx="25.7" cy="29.6" r="0.95" fill="#FFFFFF"/>
+  <circle cx="36.7" cy="29.6" r="0.95" fill="#FFFFFF"/>
+  <!-- Rosy pixel cheeks -->
+  <ellipse cx="22.8" cy="34.2" rx="1.8" ry="1.1" fill="#A9DFD2"/>
+  <ellipse cx="41.2" cy="34.2" rx="1.8" ry="1.1" fill="#AED9F2"/>
+  <!-- Happy friendly smile -->
+  <path d="M28.5 35.2 Q32 38.2 35.5 35.2" fill="none" stroke="#4A8A7D" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Subtle mini database/collar pill -->
+  <rect x="24" y="48.5" width="16" height="5.5" rx="2.75" fill="#4B83A8" fill-opacity="0.82"/>
+  <circle cx="28.5" cy="51.2" r="1.1" fill="#BFECE0"/>
+  <circle cx="32" cy="51.2" r="1.1" fill="#CBE7F8"/>
+  <circle cx="35.5" cy="51.2" r="1.1" fill="#BFECE0"/>
 </svg>
 """.strip()
 
 ALIGNMENT_CSS = """
 <style>
+/* Soft pastel green & blue atmospheric canvas */
 .stApp {
     background:
-        radial-gradient(circle at 5% 2%, rgba(166, 196, 255, 0.18), transparent 28rem),
-        radial-gradient(circle at 95% 10%, rgba(204, 184, 255, 0.16), transparent 26rem),
-        #f7f9fc;
+        radial-gradient(circle at 8% 4%, rgba(168, 222, 210, 0.34), transparent 34rem),
+        radial-gradient(circle at 92% 8%, rgba(169, 212, 240, 0.34), transparent 34rem),
+        radial-gradient(circle at 50% 95%, rgba(196, 232, 224, 0.24), transparent 38rem),
+        #f4f9fa;
+    color: #1e3338;
 }
 .stAppHeader, header[data-testid="stHeader"] {
-    background: #f7f9fc !important;
+    background: transparent !important;
+}
+
+/* Frosted pastel sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #ebf5f3 0%, #ecf4f9 100%);
+    border-right: 1px solid #d5e6e5;
 }
 .st-key-back_to_landing {
-    margin-top: -48px;
+    margin-top: -42px;
+}
+.st-key-back_to_landing button {
+    border-radius: 999px !important;
+    color: #46746b !important;
 }
 .st-key-back_to_landing button:hover {
-    color: rgb(95, 146, 129);
+    background: rgba(255, 255, 255, 0.75) !important;
+    color: #2f5e55 !important;
 }
-.sidebar-assistant-title,
-.sidebar-assistant-title span {
-    color: rgb(62, 105, 90) !important;
+.sidebar-assistant-title {
+    font-size: 1.28rem !important;
+    font-weight: 720 !important;
+    letter-spacing: -0.02em;
+    color: #254d4a !important;
+    margin: 0.25rem 0 0.55rem 0 !important;
 }
+.sidebar-db-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.6rem 0.85rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #cde2df;
+    color: #26504b;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    box-shadow: 0 3px 10px rgba(45, 95, 92, 0.04);
+}
+.sidebar-db-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #53a98d;
+    box-shadow: 0 0 0 3px rgba(83, 169, 141, 0.2);
+    flex-shrink: 0;
+}
+.sidebar-section-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5b7b82;
+    margin: 0.65rem 0 0.35rem 0;
+}
+
+/* Soft rounded New Chat button */
+.st-key-new_chat_button button {
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid #c9e0e3 !important;
+    color: #23494f !important;
+    font-weight: 600 !important;
+    padding: 0.52rem 0.9rem !important;
+    box-shadow: 0 3px 10px rgba(40, 90, 105, 0.05) !important;
+    transition: all 0.16s ease !important;
+}
+.st-key-new_chat_button button:hover {
+    background: #e1f1f4 !important;
+    border-color: #9ec8d0 !important;
+}
+
+/* Seamless unified chat history rows (no separate tiny boxed buttons) */
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-open_chat_"]) {
+    align-items: center;
+    gap: 0 !important;
+    border-radius: 12px;
+    padding: 2px 4px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-open_chat_"]):hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: #d6e6e8;
+}
+/* Active / selected chat row in neutral soft GREY (not green) */
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-open_chat_"] button[kind="primary"]) {
+    background: #e4e7ec !important;
+    border-color: #cfd5de !important;
+}
+section[data-testid="stSidebar"] [class*="st-key-open_chat_"] button,
+section[data-testid="stSidebar"] [class*="st-key-delete_chat_"] button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 2.1rem !important;
+    padding: 0.25rem 0.45rem !important;
+    border-radius: 10px !important;
+}
+section[data-testid="stSidebar"] [class*="st-key-open_chat_"] button {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    color: #2b4449 !important;
+    font-weight: 500 !important;
+}
+section[data-testid="stSidebar"] [class*="st-key-open_chat_"] button[kind="primary"] {
+    color: #1f2937 !important;
+    font-weight: 600 !important;
+}
+section[data-testid="stSidebar"] [class*="st-key-open_chat_"] button p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.87rem;
+}
+section[data-testid="stSidebar"] [class*="st-key-delete_chat_"] button {
+    color: #7b8c94 !important;
+    opacity: 0.48;
+    transition: opacity 0.15s ease, color 0.15s ease !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-open_chat_"]):hover [class*="st-key-delete_chat_"] button {
+    opacity: 0.92;
+}
+section[data-testid="stSidebar"] [class*="st-key-delete_chat_"] button:hover {
+    color: #b44c44 !important;
+    background: rgba(217, 129, 119, 0.14) !important;
+}
+
+/* Uncluttered sidebar expander for example prompts */
+section[data-testid="stSidebar"] details {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid #d5e6e5 !important;
+    border-radius: 14px !important;
+    padding: 2px 6px;
+}
+section[data-testid="stSidebar"] [class*="st-key-example_"] button {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid #d7e7e8 !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    font-size: 0.83rem !important;
+    color: #2b4a4e !important;
+    padding: 0.4rem 0.65rem !important;
+}
+section[data-testid="stSidebar"] [class*="st-key-example_"] button:hover {
+    background: #e1f1ef !important;
+    border-color: #a8d0cb !important;
+}
+
+/* Landing page typography & cards (pastel green & blue) */
 .hero-kicker {
-    color: #5865d8; font-size: .78rem; font-weight: 750;
-    letter-spacing: .14em; text-transform: uppercase; margin-bottom: .8rem;
+    color: #3f7e75; font-size: .78rem; font-weight: 750;
+    letter-spacing: .14em; text-transform: uppercase; margin-bottom: .75rem;
 }
 .hero-title {
-    color: #14213d; font-size: clamp(2.5rem, 5vw, 4.2rem);
-    font-weight: 760; line-height: 1.04; letter-spacing: -.055em;
-    margin: 0 0 1.15rem 0;
+    color: #17343d; font-size: clamp(2.35rem, 4.6vw, 3.85rem);
+    font-weight: 760; line-height: 1.06; letter-spacing: -.045em;
+    margin: 0 0 1.05rem 0;
 }
-.hero-copy { color: #58657a; font-size: 1.08rem; line-height: 1.7; max-width: 42rem; }
+.hero-copy { color: #4d6770; font-size: 1.05rem; line-height: 1.68; max-width: 42rem; }
 .hero-visual {
-    overflow: hidden; position: relative; margin: 1.3rem 0 1.2rem;
-    border: 1px solid rgba(220, 227, 241, .8); border-radius: 22px;
-    background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(239,243,255,.78));
-    box-shadow: 0 18px 42px rgba(43, 61, 110, .08);
+    overflow: hidden; position: relative; margin: 1.25rem 0 1.15rem;
+    border: 1px solid rgba(192, 222, 224, .9); border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255,255,255,.94), rgba(232,246,244,.86));
+    box-shadow: 0 16px 38px rgba(42, 92, 96, .08);
 }
 .hero-visual svg { display: block; width: 100%; height: auto; }
 .hero-visual .chart-bar { transform-box: fill-box; transform-origin: bottom; animation: bar-rise .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -152,157 +322,209 @@ ALIGNMENT_CSS = """
 @keyframes card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes sparkle { 0%, 100% { opacity: .45; transform: scale(.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.12) rotate(12deg); } }
 .feature-card {
-    background: rgba(255,255,255,.82); border: 1px solid #e6eaf2;
-    border-radius: 18px; padding: 1rem 1.1rem; margin: .55rem 0;
-    box-shadow: 0 8px 26px rgba(32, 47, 86, .035);
+    background: rgba(255,255,255,.84); border: 1px solid #d7e7e8;
+    border-radius: 18px; padding: 1rem 1.15rem; margin: .55rem 0;
+    box-shadow: 0 8px 24px rgba(36, 86, 94, .04);
 }
-.feature-card strong { color: #202c46; }
-.feature-card span { color: #66738a; font-size: .91rem; }
-.chat-welcome { max-width: 66rem; margin: .4rem 0 1.25rem; }
-.chat-welcome h1 {
-    color: #202c46; font-size: clamp(2rem, 3.6vw, 2.8rem);
-    font-weight: 750; line-height: 1.12; letter-spacing: -.035em;
-    margin: 0 0 1.1rem;
-}
-.chat-welcome-copy {
-    color: #66738a; font-size: 1.08rem; line-height: 1.6;
-    max-width: 57rem; margin-bottom: 1.05rem;
-}
-.chat-welcome-badges { display: flex; flex-wrap: wrap; gap: .55rem; }
-.chat-welcome-badge {
-    display: inline-block; padding: .38rem .8rem; border-radius: 999px;
-    border: 1px solid #dce2e9; background: rgba(255,255,255,.82);
-    color: #526174; font-size: .9rem;
-}
-.chat-welcome-badge.is-safe {
-    border-color: #c9e2d9; background: #e6f2ee; color: #397963;
-}
-.chat-welcome-badge.is-private {
-    border-color: #d3e2ef; background: #eaf2f8; color: #416c91;
-}
+.feature-card strong { color: #1b3d42; }
+.feature-card span { color: #546e75; font-size: .91rem; }
 .connector-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .55rem; margin: .7rem 0 .45rem;
+    gap: .55rem; margin: .7rem 0 .55rem;
 }
 .connector-option {
-    min-width: 0; padding: .7rem .55rem; border: 1px solid #e5e9f1;
-    border-radius: 14px; background: rgba(255,255,255,.72);
+    min-width: 0; padding: .7rem .55rem; border: 1px solid #dbe9ea;
+    border-radius: 14px; background: rgba(255,255,255,.78);
 }
 .connector-option.is-live {
-    border-color: #c9cafa; background: linear-gradient(145deg, #f3f4ff, #fff);
-    box-shadow: 0 5px 16px rgba(80, 87, 190, .08);
+    border-color: #a9d5cb; background: linear-gradient(145deg, #ecf8f5, #f2f8fc);
+    box-shadow: 0 5px 14px rgba(68, 134, 121, .08);
 }
 .connector-symbol {
     display: grid; place-items: center; width: 31px; height: 29px;
-    margin-bottom: .45rem; border-radius: 9px; color: #5865d8;
-    background: #e8eaff; font-size: .65rem; font-weight: 800;
+    margin-bottom: .45rem; border-radius: 9px; color: #367067;
+    background: #d9f0ea; font-size: .65rem; font-weight: 800;
 }
 .connector-option strong {
-    display: block; overflow: hidden; color: #27344e;
+    display: block; overflow: hidden; color: #1f3c42;
     font-size: .76rem; text-overflow: ellipsis; white-space: nowrap;
 }
-.connector-option small { color: #79849b; font-size: .66rem; }
-.connector-option.is-live small { color: #4a56c4; font-weight: 700; }
+.connector-option small { color: #6c838a; font-size: .66rem; }
+.connector-option.is-live small { color: #39796b; font-weight: 700; }
 .architecture-heading {
     display: flex; align-items: baseline; justify-content: space-between;
     gap: 1rem; margin: 1.2rem 0 .4rem;
 }
 .architecture-heading h2 {
-    color: #14213d; font-size: clamp(1.35rem, 2.5vw, 2rem);
-    letter-spacing: -.035em; margin: 0;
+    color: #17343d; font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+    letter-spacing: -.03em; margin: 0;
 }
-.architecture-heading span { color: #66738a; font-size: .9rem; }
-.connection-card {
-    background: white; border: 1px solid #e5e9f1; border-radius: 22px;
-    padding: 1.4rem 1.5rem; box-shadow: 0 16px 45px rgba(32,47,86,.07);
+.architecture-heading span { color: #56717a; font-size: .9rem; }
+
+/* Landing page right connection card & primary CTA */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.connector-grid) {
+    border-radius: 22px !important;
+    border-color: #cfe3e5 !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    box-shadow: 0 14px 36px rgba(36, 86, 94, 0.06);
 }
+div[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(135deg, #4b8779 0%, #4b7ea1 100%) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+div[data-testid="stFormSubmitButton"] button:hover {
+    filter: brightness(0.95);
+}
+
+/* Chat welcome section */
+.chat-welcome { max-width: 66rem; margin: .25rem 0 1.1rem; }
+.chat-welcome h1 {
+    color: #17363e; font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    font-weight: 750; line-height: 1.14; letter-spacing: -.035em;
+    margin: 0 0 0.75rem;
+}
+.chat-welcome-copy {
+    color: #516b73; font-size: 1.02rem; line-height: 1.6;
+    max-width: 56rem; margin-bottom: 0.95rem;
+}
+.chat-welcome-badges { display: flex; flex-wrap: wrap; gap: .55rem; }
+.chat-welcome-badge {
+    display: inline-block; padding: .36rem .85rem; border-radius: 999px;
+    border: 1px solid #cee1e6; background: rgba(255,255,255,.85);
+    color: #46656f; font-size: .85rem; font-weight: 500;
+}
+.chat-welcome-badge.is-safe {
+    border-color: #bfe1d5; background: #e3f4ee; color: #2f6c5a;
+}
+.chat-welcome-badge.is-private {
+    border-color: #c6dfee; background: #e5f2fa; color: #326487;
+}
+
+/* Starter prompt pills on empty chat state */
+[class*="st-key-starter_prompt_"] button {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid #cfe2e6 !important;
+    border-radius: 16px !important;
+    padding: 0.75rem 0.95rem !important;
+    color: #244850 !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    font-size: 0.88rem !important;
+    line-height: 1.4 !important;
+    box-shadow: 0 4px 14px rgba(42, 92, 96, 0.04) !important;
+    transition: all 0.16s ease !important;
+}
+[class*="st-key-starter_prompt_"] button:hover {
+    background: #e3f3f0 !important;
+    border-color: #9ecbc2 !important;
+    transform: translateY(-1px);
+}
+
+/* User & AI chat messages with cute properly-proportioned avatars */
 .user-msg-row {
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
     gap: 10px;
-    margin: 10px 0 14px 0;
+    margin: 12px 0 14px 0;
     padding: 0 1.25rem;
 }
 .user-msg-bubble {
-    background-color: rgba(128, 128, 128, 0.14);
-    padding: 10px 14px;
-    border-radius: 14px 14px 4px 14px;
+    background: linear-gradient(135deg, #e1f0f6 0%, #e4f3ec 100%);
+    border: 1px solid #c5dfe2;
+    color: #1a353b;
+    padding: 11px 16px;
+    border-radius: 18px 18px 4px 18px;
     max-width: 72%;
-    font-size: calc(1rem + 1pt);
-    line-height: 1.5;
+    font-size: 0.99rem;
+    line-height: 1.52;
+    box-shadow: 0 3px 12px rgba(45, 95, 95, 0.06);
     word-wrap: break-word;
 }
 [class*="st-key-assistant_answer_"] {
     width: fit-content;
     max-width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #e5e9f1;
-    border-radius: 14px 14px 14px 4px;
-    background: #fff;
+    padding: 12px 16px;
+    border: 1px solid #d3e5e6;
+    border-radius: 4px 18px 18px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 14px rgba(40, 88, 96, 0.045);
 }
 [class*="st-key-assistant_answer_"] p,
 [class*="st-key-assistant_answer_"] li,
 [class*="st-key-refused_answer_"] p,
 [class*="st-key-refused_answer_"] li {
-    font-size: calc(1rem + 1pt);
-    line-height: 1.5;
+    font-size: 0.99rem;
+    line-height: 1.52;
+    color: #1d363c;
 }
 [class*="st-key-refused_answer_"] {
     width: fit-content;
     max-width: 100%;
+    border-radius: 16px !important;
 }
 [class*="st-key-assistant_chat_row_"] {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
+    align-items: flex-start !important;
 }
+.ai-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0 0 0;
+}
+.chat-avatar-wrap {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(45, 95, 96, 0.14);
+}
+.chat-avatar-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Seamless rounded chat input */
 .st-key-chat_prompt_input {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
 }
 .st-key-chat_prompt_input div:has(> div > div > textarea) {
-    border-color: rgb(95, 146, 129) !important;
+    border-radius: 18px !important;
+    border-color: #b7d7d4 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    box-shadow: 0 4px 16px rgba(42, 92, 96, 0.06) !important;
 }
 .st-key-chat_prompt_input div:has(> div > div > textarea:focus) {
-    border-color: rgb(95, 146, 129) !important;
-    box-shadow: 0 0 0 1px rgb(95, 146, 129);
+    border-color: #4d8a7c !important;
+    box-shadow: 0 0 0 1px #4d8a7c, 0 4px 16px rgba(42, 92, 96, 0.09) !important;
 }
 .st-key-chat_prompt_input button {
-    background-color: rgb(95, 146, 129) !important;
-    border-color: rgb(95, 146, 129) !important;
+    background: linear-gradient(135deg, #4b8779 0%, #4b7ea1 100%) !important;
+    border: none !important;
+    border-radius: 12px !important;
     color: #fff !important;
 }
-.ai-header-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 8px 0 6px 0;
+
+/* Soften expanders inside chat results */
+div[data-testid="stExpander"] details {
+    border-radius: 14px !important;
+    border-color: #d3e4e6 !important;
+    background: rgba(255, 255, 255, 0.78) !important;
 }
-[class*="st-key-open_chat_"] button {
-    justify-content: flex-start !important;
-    text-align: left !important;
-    overflow: hidden !important;
-}
-[class*="st-key-open_chat_"] button p {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-[class*="st-key-open_chat_"] button[kind="primary"] {
-    background-color: #e6f2ee !important;
-    border-color: #9ec4b7 !important;
-    color: #265143 !important;
-}
-[class*="st-key-delete_chat_"] button:hover {
-    border-color: #d98177 !important;
-    color: #b43c32 !important;
-}
-.chat-avatar-wrap {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+
 @media (prefers-reduced-motion: reduce) {
     .hero-visual *, .hero-visual *::before, .hero-visual *::after {
         animation-duration: .01ms !important;
@@ -328,13 +550,13 @@ flowchart LR
     G --> D[("Read-only SQLite<br/>10 s · 1,000-row cap")]
     D -. Capped rows .-> A
 
-    classDef input fill:#edf3ff,stroke:#83a1ca,color:#18385b,stroke-width:2px
-    classDef router fill:#e7f0fb,stroke:#4384bd,color:#18385b,stroke-width:2px
-    classDef analyst fill:#e4f6f1,stroke:#36a794,color:#155f59,stroke-width:2px
-    classDef validator fill:#eaf6ed,stroke:#4aa479,color:#205b43,stroke-width:2px
-    classDef presenter fill:#e8eff8,stroke:#376c9c,color:#173e63,stroke-width:2px
+    classDef input fill:#eaf5f7,stroke:#7ab3be,color:#183a42,stroke-width:2px
+    classDef router fill:#e6f2fa,stroke:#5d98bf,color:#183a4d,stroke-width:2px
+    classDef analyst fill:#e4f5ef,stroke:#4aa892,color:#15584e,stroke-width:2px
+    classDef validator fill:#ebf6ed,stroke:#5aa67d,color:#1e563c,stroke-width:2px
+    classDef presenter fill:#e6f0f8,stroke:#4f80a8,color:#173d59,stroke-width:2px
     classDef guarded fill:#fff1ef,stroke:#d98177,color:#8e4540,stroke-width:2px
-    classDef database fill:#edf4f8,stroke:#7692a7,color:#284b62,stroke-width:2px
+    classDef database fill:#ecf5f5,stroke:#739aa1,color:#21474d,stroke-width:2px
     class Q,C,O input
     class R router
     class A analyst
@@ -361,7 +583,7 @@ def _init_session_state() -> None:
 
 
 def _render_user_message(content: str) -> None:
-    """Render user message aligned on the right with the female businesswoman icon."""
+    """Render user message aligned on the right with the female analyst avatar."""
     safe_text = html.escape(content).replace("\n", "<br>")
     st.markdown(
         f"""
@@ -375,7 +597,7 @@ def _render_user_message(content: str) -> None:
 
 
 def _render_assistant_payload(payload: dict, msg_idx: int = 0) -> None:
-    """Render AI assistant response aligned on the left with the AI assistant icon."""
+    """Render AI assistant response aligned on the left with the AI agent avatar."""
     with st.container(
         horizontal=True,
         gap=10,
@@ -498,8 +720,8 @@ def _render_connection_page(settings) -> None:
         )
         st.markdown(
             '<div class="hero-copy">Connect your database and ask questions in plain English. '
-            'Get grounded answers, interactive charts, and the SQL behind every result — with a '
-            'read-only, multi-agent workflow.</div>',
+            'Get grounded answers, interactive charts, and the SQL behind every result — powered by a '
+            'read-only multi-agent analytics crew.</div>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -508,51 +730,51 @@ def _render_connection_page(settings) -> None:
               <svg viewBox="0 0 620 248" role="presentation" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="viz-panel" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#f8faff"/><stop offset="1" stop-color="#edf1ff"/>
+                    <stop offset="0" stop-color="#f7fbfb"/><stop offset="1" stop-color="#e8f4f5"/>
                   </linearGradient>
                   <linearGradient id="viz-bar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#55b8e9"/>
+                    <stop offset="0" stop-color="#5ca998"/><stop offset="1" stop-color="#76b4d6"/>
                   </linearGradient>
                   <linearGradient id="viz-area" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#7167ed" stop-opacity=".2"/>
-                    <stop offset="1" stop-color="#7167ed" stop-opacity="0"/>
+                    <stop offset="0" stop-color="#539e95" stop-opacity=".22"/>
+                    <stop offset="1" stop-color="#539e95" stop-opacity="0"/>
                   </linearGradient>
                   <filter id="viz-shadow" x="-30%" y="-30%" width="160%" height="170%">
-                    <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#293b72" flood-opacity=".12"/>
+                    <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#265458" flood-opacity=".11"/>
                   </filter>
                 </defs>
-                <rect x="1" y="1" width="618" height="246" rx="21" fill="url(#viz-panel)"/>
-                <circle cx="548" cy="27" r="90" fill="#c6c2ff" opacity=".16"/>
-                <circle cx="95" cy="236" r="94" fill="#9fe2ed" opacity=".13"/>
-                <g stroke="#dce3f2" stroke-width="1">
+                <rect x="1" y="1" width="618" height="246" rx="23" fill="url(#viz-panel)"/>
+                <circle cx="548" cy="27" r="90" fill="#a8e0d3" opacity=".2"/>
+                <circle cx="95" cy="236" r="94" fill="#a6d4ee" opacity=".2"/>
+                <g stroke="#d5e7e8" stroke-width="1">
                   <path d="M56 58H562M56 98H562M56 138H562M56 178H562M56 218H562"/>
                 </g>
                 <path d="M57 190 C116 183 122 143 185 155 S270 173 322 124 S400 137 448 91 S516 100 563 56 L563 218 L57 218Z" fill="url(#viz-area)"/>
                 <g fill="url(#viz-bar)">
-                  <rect class="chart-bar" x="96" y="156" width="24" height="62" rx="7"/>
-                  <rect class="chart-bar" x="157" y="129" width="24" height="89" rx="7"/>
-                  <rect class="chart-bar" x="218" y="144" width="24" height="74" rx="7"/>
-                  <rect class="chart-bar" x="279" y="104" width="24" height="114" rx="7"/>
+                  <rect class="chart-bar" x="96" y="156" width="24" height="62" rx="8"/>
+                  <rect class="chart-bar" x="157" y="129" width="24" height="89" rx="8"/>
+                  <rect class="chart-bar" x="218" y="144" width="24" height="74" rx="8"/>
+                  <rect class="chart-bar" x="279" y="104" width="24" height="114" rx="8"/>
                 </g>
-                <path class="trend-line" d="M68 184 C117 178 130 140 185 153 S273 165 322 123 S399 132 448 91 S515 99 560 57" fill="none" stroke="#5758d8" stroke-width="4" stroke-linecap="round"/>
-                <g fill="#fff" stroke="#5758d8" stroke-width="3">
+                <path class="trend-line" d="M68 184 C117 178 130 140 185 153 S273 165 322 123 S399 132 448 91 S515 99 560 57" fill="none" stroke="#42857b" stroke-width="4" stroke-linecap="round"/>
+                <g fill="#fff" stroke="#42857b" stroke-width="3">
                   <circle cx="185" cy="153" r="5"/><circle cx="322" cy="123" r="5"/>
                   <circle cx="448" cy="91" r="5"/><circle cx="560" cy="57" r="5"/>
                 </g>
                 <g class="float-card" filter="url(#viz-shadow)">
-                  <rect x="378" y="120" width="240" height="77" rx="15" fill="#fff"/>
-                  <circle cx="398" cy="142" r="6" fill="#35b8a0"/>
-                  <text x="412" y="146" fill="#79849b" font-size="11" font-family="sans-serif">INSIGHT READY</text>
-                  <text x="397" y="174" fill="#202c46" font-size="17" font-weight="700" font-family="sans-serif">Clear, grounded answers</text>
-                  <text x="397" y="189" fill="#7a8599" font-size="10" font-family="sans-serif">schema · charts · SQL</text>
+                  <rect x="378" y="120" width="240" height="77" rx="16" fill="#fff"/>
+                  <circle cx="398" cy="142" r="6" fill="#51b094"/>
+                  <text x="412" y="146" fill="#68848a" font-size="11" font-family="sans-serif">AGENTS VERIFIED</text>
+                  <text x="397" y="174" fill="#18383f" font-size="17" font-weight="700" font-family="sans-serif">Clear, grounded answers</text>
+                  <text x="397" y="189" fill="#6b868c" font-size="10" font-family="sans-serif">read-only · charts · SQL</text>
                 </g>
-                <g class="sparkle" fill="#f3b84b">
+                <g class="sparkle" fill="#7ec8b5">
                   <path d="M514 43l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
                 </g>
-                <g class="sparkle" fill="#66bfd0">
+                <g class="sparkle" fill="#7bc0e3">
                   <path d="M77 81l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
                 </g>
-                <g fill="#8b94aa" font-size="10" font-family="sans-serif">
+                <g fill="#739096" font-size="10" font-family="sans-serif">
                   <text x="83" y="234">JAN</text><text x="144" y="234">FEB</text>
                   <text x="205" y="234">MAR</text><text x="266" y="234">APR</text>
                 </g>
@@ -565,10 +787,10 @@ def _render_connection_page(settings) -> None:
         st.markdown(
             '<div class="feature-card"><strong>01 · Connect on your terms</strong><br>'
             '<span>Choose a local SQLite database. Your connection is opened read-only.</span></div>'
-            '<div class="feature-card"><strong>02 · Explore with agents</strong><br>'
-            '<span>Router, Analyst, independent Validator, and Presenter work from your schema.</span></div>'
+            '<div class="feature-card"><strong>02 · Collaborate with AI agents</strong><br>'
+            '<span>Router, Analyst, independent Validator, and Presenter verify every step.</span></div>'
             '<div class="feature-card"><strong>03 · Trust what you see</strong><br>'
-            '<span>See the answer, chart, query, returned rows, and safety trace together.</span></div>',
+            '<span>See the answer, charts, executed SQL, returned rows, and safety trace together.</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -646,9 +868,25 @@ def _render_connection_page(settings) -> None:
             st.caption("Try the bundled Olist sample: `data/olist.db`")
 
 
+def _get_example_groups() -> dict[str, list[str]]:
+    if {"orders", "order_items", "order_payments"}.issubset(
+        st.session_state.database_tables
+    ):
+        return EXAMPLE_QUESTIONS
+    return {
+        "Explore": [
+            "How many total records are stored in the main table?",
+            "Show the top categories or groups by count.",
+            "Compare trends over time.",
+        ]
+    }
+
+
 def _render_chat_page(settings) -> None:
     """Render the connected database workspace and multi-turn analytics chat."""
     active_path = Path(st.session_state.active_database_path)
+    example_groups = _get_example_groups()
+
     with st.sidebar:
         if st.button(
             ":material/arrow_back:",
@@ -659,22 +897,28 @@ def _render_chat_page(settings) -> None:
             st.session_state.database_connected = False
             st.session_state.pending_prompt = None
             st.rerun()
+
         st.markdown(
             '<h1 class="sidebar-assistant-title">Data Analytics Assistant</h1>',
             unsafe_allow_html=True,
         )
-        st.success(f"Connected · {active_path.name}")
-        st.caption("SQLite · Read-only")
-        with st.expander(f"Connected schema · {len(st.session_state.database_tables)} tables"):
-            for table in sorted(st.session_state.database_tables):
-                st.markdown(f"- `{table}`")
+        st.markdown(
+            f"""
+            <div class="sidebar-db-pill">
+                <span class="sidebar-db-dot"></span>
+                <span>{html.escape(active_path.name)} · Read-only</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.caption(
-            f"Guardrails: SQL SELECT-only · {settings.sql_timeout_seconds}s timeout · "
+            f"SELECT-only · {settings.sql_timeout_seconds}s timeout · "
             f"{settings.sql_max_rows:,}-row cap · {settings.max_retries} retries"
         )
         if not settings.openai_api_key:
             st.warning("Add `OPENAI_API_KEY` to `.env` to enable live agent responses.")
-        st.divider()
+
+        st.write("")
         if st.button(
             ":material/add: New chat",
             key="new_chat_button",
@@ -692,15 +936,17 @@ def _render_chat_page(settings) -> None:
             st.rerun()
 
         saved_chats = list_chats_for_db(active_path)
-        st.subheader("Chat history")
+        st.markdown(
+            f'<div class="sidebar-section-label">Chat history ({len(saved_chats)}/20)</div>',
+            unsafe_allow_html=True,
+        )
         if not saved_chats:
-            st.caption("No saved chats for this database yet.")
+            st.caption("Your previous conversations will appear here.")
         else:
-            st.caption(f"Saved chats ({len(saved_chats)}/20)")
             for chat in saved_chats:
                 chat_id = chat["id"]
                 is_active = chat_id == st.session_state.current_chat_id
-                col_open, col_del = st.columns([0.8, 0.2], gap="small")
+                col_open, col_del = st.columns([0.84, 0.16], gap=None)
                 with col_open:
                     if st.button(
                         chat.get("title", "Untitled chat"),
@@ -735,36 +981,25 @@ def _render_chat_page(settings) -> None:
                             st.session_state.current_chat_id = new_chat_id()
                         st.rerun()
 
-        st.divider()
-        st.subheader("Example questions")
-        if {"orders", "order_items", "order_payments"}.issubset(
-            st.session_state.database_tables
-        ):
-            example_groups = EXAMPLE_QUESTIONS
-        else:
-            example_groups = {
-                "Explore your data": [
-                    f"How many rows are in the {table} table?"
-                    for table in sorted(st.session_state.database_tables)[:3]
-                ]
-            }
-        for group, questions in example_groups.items():
-            st.caption(group)
-            for idx, question in enumerate(questions):
-                if st.button(
-                    question,
-                    key=f"example_{group}_{idx}",
-                    width="stretch",
-                ):
-                    st.session_state.pending_prompt = question
+        st.write("")
+        with st.expander("Example prompts", expanded=False):
+            for group, questions in example_groups.items():
+                st.caption(group)
+                for idx, question in enumerate(questions):
+                    if st.button(
+                        question,
+                        key=f"example_{group}_{idx}",
+                        width="stretch",
+                    ):
+                        st.session_state.pending_prompt = question
+
     st.markdown(
         """
         <section class="chat-welcome">
             <h1>What would you like to know about your business?</h1>
             <div class="chat-welcome-copy">
-                Ask about sales, delivery, payments, reviews, products or sellers.
-                I write and check the database query for you, then explain the
-                result with a chart.
+                Ask about sales, delivery, payments, reviews, products, or sellers.
+                Our multi-agent crew writes, validates, and visualizes the query for you.
             </div>
             <div class="chat-welcome-badges">
                 <span class="chat-welcome-badge is-safe">Read-only access</span>
@@ -777,6 +1012,19 @@ def _render_chat_page(settings) -> None:
     )
     if not settings.openai_api_key:
         st.info("The database is connected. Configure `OPENAI_API_KEY` to run the CrewAI agents.")
+
+    # Clean starter prompt cards on empty chat state
+    if not st.session_state.messages:
+        starter_list = next(iter(example_groups.values()))[:3]
+        starter_cols = st.columns(len(starter_list))
+        for idx, (col, starter) in enumerate(zip(starter_cols, starter_list)):
+            with col:
+                if st.button(
+                    starter,
+                    key=f"starter_prompt_{idx}",
+                    width="stretch",
+                ):
+                    st.session_state.pending_prompt = starter
 
     for idx, msg in enumerate(st.session_state.messages):
         if msg["role"] == "user":

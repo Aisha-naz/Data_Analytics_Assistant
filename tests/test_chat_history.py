@@ -136,6 +136,11 @@ def test_streamlit_sidebar_history_new_chat_and_delete(
 
     assert not at.exception
 
+    # Schema expander should NOT appear in the sidebar
+    expander_labels = [e.label for e in at.sidebar.expander]
+    assert not any("schema" in lbl.lower() for lbl in expander_labels)
+    assert "Example prompts" in expander_labels
+
     # Sidebar should have New chat button, both saved chats, and delete buttons
     sidebar_keys = [b.key for b in at.sidebar.button]
     assert "new_chat_button" in sidebar_keys
