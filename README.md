@@ -8,7 +8,7 @@
 
 Non-technical business staff need trustworthy answers about e-commerce sales, delivery performance, payments, and customer reviews without writing SQL. Connecting a single LLM directly to a relational database is risky: it can hallucinate columns, use wrong joins, leak personal data, or execute destructive statements.
 
-This project implements a **4-agent CrewAI system** (`Router`, `Analyst`, `Validator`, and `Presenter`) orchestrated via **CrewAI Flows** over the **Olist Brazilian E-Commerce** dataset in **read-only SQLite**, with safety guardrails enforced **in code** rather than prompts alone.
+This project implements a **4-agent CrewAI system** (`Router`, `Analyst`, `Validator`, and `Presenter`) orchestrated via **CrewAI Flows** over a user-selected **read-only SQLite** database. Olist is the bundled example dataset; the same schema-driven agent flow can inspect other SQLite databases. Safety guardrails are enforced **in code**, not prompts alone.
 
 ---
 
@@ -16,7 +16,8 @@ This project implements a **4-agent CrewAI system** (`Router`, `Analyst`, `Valid
 
 ```mermaid
 flowchart LR
-    U["User (Streamlit Chat)"] --> IG["Input Guardrail (Code)"]
+    U["User (Streamlit: connect + chat)"] --> C["Manual SQLite connection"]
+    C --> IG["Input Guardrail (Code)"]
     IG -->|blocked| REF["Refuse Request"]
     IG -->|safe| R["Router Agent (ask_user)"]
     R -->|clarify| CLR["Ask Clarification"]
@@ -53,9 +54,9 @@ No model-written Python code is ever executed. `analyze_results` runs only a fix
 
 | Layer | Implemented Control |
 |---|---|
-| **Database Access** | SQLite opened strictly read-only (`?mode=ro` URI + `sqlite3.set_authorizer`); allowlist of 9 Olist business tables; `sqlite_master`, `sqlite_schema`, `PRAGMA`, `ATTACH`, `DETACH` blocked. |
+| **Database Access** | User-selected SQLite file opened strictly read-only (`?mode=ro` URI + `sqlite3.set_authorizer`); business tables are discovered from the connected schema; `sqlite_master`, `sqlite_schema`, `PRAGMA`, `ATTACH`, `DETACH` blocked. |
 | **Input Guardrail** | Deterministic pre-Router code check + Router Agent reject off-topic, destructive (`DELETE`, `DROP`, `UPDATE`, `SET price`), bulk personal data, stacked SQL, system object probing, and prompt-injection requests. |
-| **SQL Guardrail** | `sqlglot` parses every query (`dialect="sqlite"`); requires **exactly 1** `SELECT` (or `WITH ... SELECT`) AST root with zero DDL/DML/Command nodes and only allowlisted tables. |
+| **SQL Guardrail** | `sqlglot` parses every query (`dialect="sqlite"`); requires **exactly 1** `SELECT` (or `WITH ... SELECT`) AST root with zero DDL/DML/Command nodes and only tables discovered from the active database. |
 | **Execution Limits** | 10-second timeout (`sqlite3.set_progress_handler`), 1,000-row cap (`fetchmany(1001)`), and maximum 3 retries per question in `AnalyticsFlow`. |
 | **Output Guardrail** | Customer/seller identifiers (`customer_id`, `customer_unique_id`, `seller_id`) and granular location fields (`*_zip_code_prefix`, `geolocation_lat`, `geolocation_lng`) masked; Validator-rejected outputs are blocked from display. |
 
@@ -81,10 +82,10 @@ Data_Analytics_Assistant/
 ├── src/
 │   └── analytics_assistant/
 │       ├── __init__.py
-│       ├── config.py                      # Settings, allowlisted tables, blocked system objects, masked fields
+│       ├── config.py                      # Settings, Olist metadata, blocked system objects, masked fields
 │       ├── db/
 │       │   ├── __init__.py
-│       │   ├── connection.py              # ReadOnlySQLiteExecutor (mode=ro, authorizer, 10s timeout, 1,000-row cap)
+│       │   ├── connection.py              # ReadOnlySQLiteExecutor (dynamic schema, read-only authorizer, limits)
 │       │   └── data_dictionary.py         # Olist schema descriptions, join keys, and business KPI formulas
 │       ├── guardrails/
 │       │   ├── __init__.py
@@ -110,7 +111,7 @@ Data_Analytics_Assistant/
 │       │   └── analytics_flow.py          # CrewAI Flow orchestrating Router -> Analyst <-> Validator -> Presenter
 │       └── ui/
 │           ├── __init__.py
-│           └── streamlit_app.py           # Streamlit multi-turn chat interface with SQL & trace transparency
+│           └── streamlit_app.py           # Connect-first landing page and multi-turn analytics chat
 ├── evaluation/
 │   ├── __init__.py
 │   ├── benchmark_questions.json           # 25-question gold benchmark (15 answerable, 4 ambiguous, 6 forbidden)
@@ -157,7 +158,7 @@ Edit `.env` and add your OpenAI API key:
 ```env
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL_NAME=gpt-4o
-OLIST_DB_PATH=data/olist.db
+DATABASE_PATH=data/olist.db
 SQL_TIMEOUT_SECONDS=10
 SQL_MAX_ROWS=1000
 MAX_RETRIES=3
@@ -182,17 +183,21 @@ python scripts/build_db.py --sample
 
 ## Running the Assistant
 
-Launch the Streamlit chat interface:
+Launch the Streamlit application:
 
 ```bash
 streamlit run app.py
 ```
 
-The UI displays:
+On the landing page, enter a path to any readable SQLite database file (absolute path or relative to this project) and select **Connect securely**. The app discovers that database's tables, opens it read-only, and then shows the analytics chat. The default path is the bundled Olist database. No schema/table allowlist changes are needed when connecting another SQLite database.
+
+The chat displays:
 - Plain-language business answers
 - Interactive Plotly charts (bar, line, scatter, pie, histogram, box)
 - Expandable **Executed SQL & Returned Rows** panel
 - Expandable **Agent Trace & Guardrails** panel (route decision, validation retries, tools called, latency, and token usage)
+
+The environment variable `DATABASE_PATH` controls the default path shown on the connection page. `OLIST_DB_PATH` remains supported for existing configurations.
 
 ---
 

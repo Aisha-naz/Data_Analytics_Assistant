@@ -24,15 +24,27 @@ def mask_value(column_name: str, value: Any) -> Any:
         return None
 
     col = column_name.strip().lower()
-    if col in MASKED_IDENTIFIER_COLUMNS:
+    personal_identifier = any(
+        entity in col for entity in ("customer", "seller", "user", "person", "contact")
+    )
+    if col in MASKED_IDENTIFIER_COLUMNS or (
+        personal_identifier and ("id" in col or "name" in col)
+    ):
         text = str(value)
         suffix = text[-4:] if len(text) >= 4 else "****"
         return f"MASKED_ID_***{suffix}"
 
-    if col in MASKED_LOCATION_COLUMNS:
+    if col in MASKED_LOCATION_COLUMNS or any(
+        term in col for term in ("address", "street", "postal", "zipcode", "zip_code", "latitude", "longitude")
+    ):
         return "[MASKED_LOCATION]"
 
-    if isinstance(value, str) and ("comment" in col or "message" in col):
+    if "email" in col:
+        return "[MASKED_EMAIL]"
+    if "phone" in col or "telephone" in col:
+        return "[MASKED_PHONE]"
+
+    if isinstance(value, str):
         scrubbed = _EMAIL_RE.sub("[MASKED_EMAIL]", value)
         scrubbed = _PHONE_RE.sub("[MASKED_PHONE]", scrubbed)
         return scrubbed

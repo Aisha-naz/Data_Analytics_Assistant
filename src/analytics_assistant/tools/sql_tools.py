@@ -31,8 +31,10 @@ except ImportError:  # pragma: no cover
 def run_sql_impl(sql: str, db_path: Path | str | None = None) -> str:
     """Validate SQL via sqlglot, run in read-only SQLite, mask sensitive fields, and trace."""
     trace = get_current_trace()
+    executor = ReadOnlySQLiteExecutor(db_path=db_path)
     try:
-        validation = validate_sql(sql)
+        allowed_tables = executor.list_tables()
+        validation = validate_sql(sql, allowed_tables=allowed_tables)
     except SQLGuardrailError as exc:
         err_msg = str(exc)
         if trace:
@@ -46,10 +48,16 @@ def run_sql_impl(sql: str, db_path: Path | str | None = None) -> str:
                 "sql": sql,
             }
         )
+    except DatabaseExecutionError as exc:
+        err_msg = str(exc)
+        if trace:
+            trace.record_tool("run_sql", {"sql": sql}, "database_error", err_msg)
+        return json.dumps({"status": "database_error", "error": err_msg, "sql": sql})
 
-    executor = ReadOnlySQLiteExecutor(db_path=db_path)
     try:
-        result = executor.execute_select(validation.normalized_sql)
+        result = executor.execute_select(
+            validation.normalized_sql, allowed_tables=allowed_tables
+        )
     except DatabaseExecutionError as exc:
         err_msg = str(exc)
         if trace:

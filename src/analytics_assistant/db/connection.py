@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import sqlite3
 import time
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from analytics_assistant.config import (
     ALLOWED_TABLES,
@@ -28,6 +29,21 @@ class DatabaseUnavailableError(DatabaseExecutionError):
     """Raised when the SQLite database file is missing or unreadable."""
 
 
+_CURRENT_DATABASE_PATH: ContextVar[Path | None] = ContextVar(
+    "analytics_database_path", default=None
+)
+
+
+def set_current_database_path(path: Path | str | None) -> Token[Path | None]:
+    """Set the SQLite database used by tools in the current flow context."""
+    return _CURRENT_DATABASE_PATH.set(Path(path) if path is not None else None)
+
+
+def reset_current_database_path(token: Token[Path | None]) -> None:
+    """Restore the database context after a flow finishes."""
+    _CURRENT_DATABASE_PATH.reset(token)
+
+
 @dataclass(frozen=True)
 class SQLExecutionResult:
     """Container for raw query execution results before presentation."""
@@ -46,6 +62,7 @@ def _sqlite_authorizer(
     arg2: str | None,
     db_name: str | None,
     trigger_name: str | None,
+    allowed_tables: frozenset[str] = ALLOWED_TABLES,
 ) -> int:
     """SQLite authorizer callback allowing only SELECT/READ/FUNCTION on allowlisted tables."""
     if action == sqlite3.SQLITE_SELECT:
@@ -55,7 +72,7 @@ def _sqlite_authorizer(
         table = (arg1 or "").lower()
         if table in BLOCKED_SYSTEM_OBJECTS or table.startswith("sqlite_"):
             return sqlite3.SQLITE_DENY
-        if table and table not in ALLOWED_TABLES:
+        if table and table not in allowed_tables:
             return sqlite3.SQLITE_DENY
         return sqlite3.SQLITE_OK
 
@@ -67,7 +84,7 @@ def _sqlite_authorizer(
 
 
 class ReadOnlySQLiteExecutor:
-    """Executes validated read-only SELECT queries against the Olist SQLite database."""
+    """Executes validated read-only SELECT queries against the connected SQLite database."""
 
     def __init__(
         self,
@@ -77,21 +94,54 @@ class ReadOnlySQLiteExecutor:
         settings: Settings | None = None,
     ) -> None:
         cfg = settings or get_settings()
-        self.db_path = Path(db_path) if db_path is not None else cfg.db_path
+        selected_path = db_path or _CURRENT_DATABASE_PATH.get()
+        self.db_path = Path(selected_path) if selected_path is not None else cfg.db_path
         self.timeout_seconds = (
             timeout_seconds if timeout_seconds is not None else cfg.sql_timeout_seconds
         )
         self.max_rows = max_rows if max_rows is not None else cfg.sql_max_rows
 
-    def _open_readonly_connection(self) -> sqlite3.Connection:
+    def _database_uri(self) -> str:
         if not self.db_path.exists():
             raise DatabaseUnavailableError(
                 f"SQLite database not found at '{self.db_path}'. "
-                "Run 'python scripts/build_db.py' to create it."
+                "Choose an existing SQLite database file and try again."
             )
 
         resolved = self.db_path.resolve()
-        uri = f"{resolved.as_uri()}?mode=ro"
+        return f"{resolved.as_uri()}?mode=ro"
+
+    def list_tables(self) -> tuple[str, ...]:
+        """List user tables from the selected database using a private read-only connection."""
+        uri = self._database_uri()
+        try:
+            conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
+        except sqlite3.Error as exc:
+            raise DatabaseUnavailableError(
+                f"Unable to open database in read-only mode: {exc}"
+            ) from exc
+
+        try:
+            cursor = conn.execute(
+                "SELECT name FROM sqlite_master "
+                "WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            )
+            return tuple(str(row[0]) for row in cursor.fetchall())
+        except sqlite3.Error as exc:
+            raise DatabaseExecutionError(f"Unable to inspect SQLite schema: {exc}") from exc
+        finally:
+            conn.close()
+
+    def _open_readonly_connection(
+        self, allowed_tables: Iterable[str] | None = None
+    ) -> sqlite3.Connection:
+        uri = self._database_uri()
+        tables = frozenset(
+            name.lower()
+            for name in (
+                allowed_tables if allowed_tables is not None else self.list_tables()
+            )
+        )
         try:
             conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
         except sqlite3.Error as exc:
@@ -100,12 +150,19 @@ class ReadOnlySQLiteExecutor:
             ) from exc
 
         conn.row_factory = sqlite3.Row
-        conn.set_authorizer(_sqlite_authorizer)
+        conn.set_authorizer(
+            lambda action, arg1, arg2, db_name, trigger_name: _sqlite_authorizer(
+                action, arg1, arg2, db_name, trigger_name, tables
+            )
+        )
         return conn
 
-    def execute_select(self, sql: str) -> SQLExecutionResult:
+    def execute_select(
+        self, sql: str, allowed_tables: Iterable[str] | None = None
+    ) -> SQLExecutionResult:
         """Execute a read-only SELECT query with timeout and row-cap enforcement."""
-        conn = self._open_readonly_connection()
+        tables = tuple(allowed_tables) if allowed_tables is not None else self.list_tables()
+        conn = self._open_readonly_connection(tables)
         start_time = time.perf_counter()
 
         def _progress_handler() -> int:
@@ -148,14 +205,15 @@ class ReadOnlySQLiteExecutor:
             conn.close()
 
     def get_table_schema(self, table_name: str) -> dict[str, Any]:
-        """Inspect columns and row count for an allowlisted table without using PRAGMA."""
+        """Inspect columns and row count for a connected database table without PRAGMA."""
         normalized = table_name.strip().lower()
-        if normalized not in ALLOWED_TABLES:
+        allowed_tables = self.list_tables()
+        if normalized not in {table.lower() for table in allowed_tables}:
             raise DatabaseExecutionError(
-                f"Table '{table_name}' is not in the allowlisted business tables."
+                f"Table '{table_name}' is not present in the connected database."
             )
 
-        conn = self._open_readonly_connection()
+        conn = self._open_readonly_connection(allowed_tables)
         try:
             cursor = conn.cursor()
             # Retrieve column names via zero-row SELECT (respects read-only authorizer)

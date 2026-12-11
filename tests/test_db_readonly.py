@@ -1,6 +1,7 @@
 """Unit tests for read-only SQLite execution, authorizer, timeout, and 1,000-row cap."""
 
 from pathlib import Path
+import sqlite3
 
 import pytest
 
@@ -50,3 +51,21 @@ def test_missing_database_raises_unavailable(tmp_path: Path) -> None:
     executor = ReadOnlySQLiteExecutor(db_path=tmp_path / "does_not_exist.db")
     with pytest.raises(DatabaseUnavailableError):
         executor.execute_select("SELECT COUNT(*) FROM orders")
+
+
+def test_connected_database_schema_is_discovered_dynamically(tmp_path: Path) -> None:
+    db_path = tmp_path / "custom.sqlite"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE weekly_metrics (week TEXT, revenue REAL)")
+        conn.execute("INSERT INTO weekly_metrics VALUES ('2026-W01', 125.5)")
+
+    executor = ReadOnlySQLiteExecutor(db_path=db_path)
+    assert executor.list_tables() == ("weekly_metrics",)
+    result = executor.execute_select(
+        "SELECT week, revenue FROM weekly_metrics",
+        allowed_tables=executor.list_tables(),
+    )
+    assert result.rows == [{"week": "2026-W01", "revenue": 125.5}]
+
+    with pytest.raises(DatabaseExecutionError):
+        executor.execute_select("DELETE FROM weekly_metrics")

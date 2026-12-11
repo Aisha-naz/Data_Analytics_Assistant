@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from analytics_assistant.config import ALLOWED_TABLES
 from analytics_assistant.db.connection import (
     DatabaseExecutionError,
     ReadOnlySQLiteExecutor,
@@ -36,28 +35,33 @@ def describe_table_impl(
     """Inspect columns, row count, domain notes, and masked sample rows for a table."""
     normalized = (table_name or "").strip().lower()
     trace = get_current_trace()
+    executor = ReadOnlySQLiteExecutor(db_path=db_path)
+    try:
+        allowed_tables = executor.list_tables()
+    except DatabaseExecutionError as exc:
+        return json.dumps({"error": str(exc)})
 
     if normalized in {"all", "tables", "list"}:
         payload = {
-            "allowed_tables": sorted(ALLOWED_TABLES),
+            "allowed_tables": sorted(allowed_tables),
             "descriptions": {
-                t: TABLE_DESCRIPTIONS[t]["description"] for t in sorted(ALLOWED_TABLES)
+                t: TABLE_DESCRIPTIONS.get(t, {}).get("description", "")
+                for t in sorted(allowed_tables)
             },
         }
         if trace:
             trace.record_tool("describe_table", {"table_name": normalized}, "ok")
         return json.dumps(payload, indent=2)
 
-    if normalized not in ALLOWED_TABLES:
+    if normalized not in {table.lower() for table in allowed_tables}:
         err = (
-            f"Table '{table_name}' is not allowlisted. "
-            f"Allowed tables: {', '.join(sorted(ALLOWED_TABLES))}."
+            f"Table '{table_name}' is not in the connected database. "
+            f"Available tables: {', '.join(sorted(allowed_tables))}."
         )
         if trace:
             trace.record_tool("describe_table", {"table_name": table_name}, "rejected", err)
         return json.dumps({"error": err})
 
-    executor = ReadOnlySQLiteExecutor(db_path=db_path)
     try:
         schema = executor.get_table_schema(normalized)
     except DatabaseExecutionError as exc:
@@ -92,11 +96,12 @@ def lookup_data_dictionary_impl(term: str) -> str:
     """Look up Olist business terms, KPI formulas, and join conventions."""
     normalized = (term or "").strip().lower()
     trace = get_current_trace()
+    allowed_tables = ReadOnlySQLiteExecutor().list_tables()
 
     if normalized in {"", "all", "overview", "terms"}:
         payload = {
             "business_terms": DATA_DICTIONARY,
-            "tables": sorted(ALLOWED_TABLES),
+            "tables": sorted(allowed_tables),
         }
     else:
         matches = lookup_business_term(normalized)
@@ -113,11 +118,11 @@ def lookup_data_dictionary_impl(term: str) -> str:
 
 @tool("describe_table")
 def describe_table(table_name: str) -> str:
-    """Inspect schema, column meanings, foreign keys, row count, and masked sample rows for an allowlisted Olist table (or pass 'all' to list tables)."""
+    """Inspect schema, row count, and masked sample rows from a connected table (or pass 'all' to list tables)."""
     return describe_table_impl(table_name)
 
 
 @tool("lookup_data_dictionary")
 def lookup_data_dictionary(term: str) -> str:
-    """Look up Olist e-commerce business definitions, revenue/delivery/customer formulas, and table relationships. Pass 'all' for full dictionary."""
+    """Look up Olist e-commerce definitions and join conventions when relevant. Pass 'all' for the dictionary."""
     return lookup_data_dictionary_impl(term)

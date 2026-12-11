@@ -51,3 +51,17 @@ def test_valid_select_queries(valid_sql: str, expected_tables: tuple[str, ...]) 
 def test_invalid_sql_rejected(bad_sql: str) -> None:
     with pytest.raises(SQLGuardrailError):
         validate_sql(bad_sql)
+
+
+def test_custom_database_tables_can_be_allowlisted() -> None:
+    result = validate_sql(
+        "SELECT week, revenue FROM weekly_metrics",
+        allowed_tables={"weekly_metrics"},
+    )
+    assert result.referenced_tables == ("weekly_metrics",)
+
+    with pytest.raises(SQLGuardrailError):
+        validate_sql(
+            "SELECT * FROM sqlite_master",
+            allowed_tables={"weekly_metrics", "sqlite_master"},
+        )
