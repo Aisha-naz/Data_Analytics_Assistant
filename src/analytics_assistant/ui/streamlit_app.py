@@ -106,6 +106,16 @@ ALIGNMENT_CSS = """
 .stAppHeader, header[data-testid="stHeader"] {
     background: #f7f9fc !important;
 }
+.st-key-back_to_landing {
+    margin-top: -48px;
+}
+.st-key-back_to_landing button:hover {
+    color: rgb(95, 146, 129);
+}
+.sidebar-assistant-title,
+.sidebar-assistant-title span {
+    color: rgb(62, 105, 90) !important;
+}
 .hero-kicker {
     color: #5865d8; font-size: .78rem; font-weight: 750;
     letter-spacing: .14em; text-transform: uppercase; margin-bottom: .8rem;
@@ -613,15 +623,18 @@ def _render_chat_page(settings) -> None:
     active_path = Path(st.session_state.active_database_path)
     with st.sidebar:
         if st.button(
-            "Back",
-            icon=":material/arrow_back:",
+            ":material/arrow_back:",
+            type="tertiary",
             key="back_to_landing",
             help="Return to the landing page",
         ):
             st.session_state.database_connected = False
             st.session_state.pending_prompt = None
             st.rerun()
-        st.title("Data Analytics Assistant")
+        st.markdown(
+            '<h1 class="sidebar-assistant-title">Data Analytics Assistant</h1>',
+            unsafe_allow_html=True,
+        )
         st.success(f"Connected · {active_path.name}")
         st.caption("SQLite · Read-only")
         with st.expander(f"Connected schema · {len(st.session_state.database_tables)} tables"):
