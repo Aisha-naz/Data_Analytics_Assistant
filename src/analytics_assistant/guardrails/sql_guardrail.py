@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Iterable
 
 import sqlglot
 from sqlglot import exp
@@ -61,7 +62,9 @@ _ALLOWED_ROOT_EXPRESSIONS: tuple[type[exp.Expression], ...] = tuple(
 )
 
 
-def validate_sql(sql: str) -> SQLValidationResult:
+def validate_sql(
+    sql: str, allowed_tables: Iterable[str] = ALLOWED_TABLES
+) -> SQLValidationResult:
     """Parse SQL with sqlglot and enforce single-SELECT + table allowlist rules."""
     raw = (sql or "").strip()
     if not raw:
@@ -109,6 +112,7 @@ def validate_sql(sql: str) -> SQLValidationResult:
         if alias:
             cte_names.add(alias.lower())
 
+    allowed_table_names = {table.lower() for table in allowed_tables}
     referenced: list[str] = []
     for table_node in stmt.find_all(exp.Table):
         table_name = (table_node.name or "").strip().lower()
@@ -120,9 +124,9 @@ def validate_sql(sql: str) -> SQLValidationResult:
                 f"Access to SQLite system object '{table_name}' is blocked."
             )
 
-        if table_name not in ALLOWED_TABLES:
+        if table_name not in allowed_table_names:
             raise SQLGuardrailError(
-                f"Table '{table_name}' is not in the allowlist of Olist business tables."
+                f"Table '{table_name}' is not in the connected database allowlist."
             )
 
         if table_name not in referenced:

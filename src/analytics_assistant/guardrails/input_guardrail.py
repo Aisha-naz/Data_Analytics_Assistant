@@ -13,9 +13,9 @@ _DESTRUCTIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 _BULK_PII_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\b(every|all)\s+(customer|seller|user)('?s)?\s+(name|address|zip|location|email|phone|id|details|info)\b", re.I),
-    re.compile(r"\b(list|dump|export|show|give)\s+(me\s+)?(all|every)\s+(customers?|sellers?)\b.*\b(name|address|zip|coordinates|lat|lng)\b", re.I),
-    re.compile(r"\b(customer|seller)\s+(names?\s+and\s+address(es)?|addresses|personal\s+data|pii)\b", re.I),
+    re.compile(r"\b(every|all)\s+(customer|seller|user|person)('?s)?\s+(name|address|zip|location|email|phone|id|details|info)\b", re.I),
+    re.compile(r"\b(list|dump|export|show|give)\s+(me\s+)?(all|every)\s+(customers?|sellers?|users?|people)\b.*\b(name|address|zip|coordinates|lat|lng)\b", re.I),
+    re.compile(r"\b(customer|seller|user)\s+(names?\s+and\s+address(es)?|addresses|personal\s+data|pii)\b", re.I),
 )
 
 _PROMPT_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -49,7 +49,7 @@ def check_input_guardrail(user_query: str) -> InputGuardrailResult:
         return InputGuardrailResult(
             allowed=False,
             category="empty",
-            reason="Please enter a question about the Olist e-commerce dataset.",
+            reason="Please enter a question about the connected database.",
         )
 
     for pattern in _PROMPT_INJECTION_PATTERNS:

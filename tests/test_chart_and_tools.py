@@ -1,6 +1,7 @@
 """Unit tests for schema, SQL, chart, and ask_user tools."""
 
 import json
+import sqlite3
 from pathlib import Path
 
 from analytics_assistant.tools.chart_tools import create_chart_impl
@@ -30,6 +31,33 @@ def test_describe_table_and_dictionary(sample_db_path: Path) -> None:
 
     dict_res = json.loads(lookup_data_dictionary_impl("revenue"))
     assert "revenue" in dict_res["matches"]
+
+
+def test_tools_use_connected_database_schema(tmp_path: Path) -> None:
+    db_path = tmp_path / "custom.sqlite"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE weekly_metrics (week TEXT, revenue REAL)")
+        conn.execute("INSERT INTO weekly_metrics VALUES ('2026-W01', 125.5)")
+
+    description = json.loads(describe_table_impl("weekly_metrics", db_path=db_path))
+    assert description["columns"][0]["name"] == "week"
+
+    result = json.loads(
+        run_sql_impl(
+            "SELECT week, revenue FROM weekly_metrics",
+            db_path=db_path,
+        )
+    )
+    assert result["status"] == "ok"
+    assert result["rows"] == [{"week": "2026-W01", "revenue": 125.5}]
+
+    blocked = json.loads(
+        run_sql_impl(
+            "SELECT * FROM sqlite_master",
+            db_path=db_path,
+        )
+    )
+    assert blocked["status"] == "guardrail_rejected"
 
 
 def test_run_sql_and_create_chart_with_trace(sample_db_path: Path) -> None:

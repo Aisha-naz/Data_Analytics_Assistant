@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="24in" height="60in" viewBox="0 0 1200 3000" role="img"
+     aria-labelledby="poster-title poster-description">
+  <title id="poster-title">Multi-Agent Natural-Language Data Analytics Assistant</title>
+  <desc id="poster-description">A redesigned two-by-five-foot project standee explaining the four-agent workflow, safety controls, an example chat answer, and evaluation metrics.</desc>
+  <defs>
+    <linearGradient id="header-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12385f"/>
+      <stop offset=".55" stop-color="#176393"/>
+      <stop offset="1" stop-color="#159c9a"/>
+    </linearGradient>
+    <linearGradient id="footer-gradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#10385f"/>
+      <stop offset=".58" stop-color="#17679b"/>
+      <stop offset="1" stop-color="#128c91"/>
+    </linearGradient>
+    <linearGradient id="agent-router" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#276bb6"/><stop offset="1" stop-color="#408fd0"/>
+    </linearGradient>
+    <linearGradient id="agent-analyst" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#169b98"/><stop offset="1" stop-color="#43b99e"/>
+    </linearGradient>
+    <linearGradient id="agent-validator" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#278c78"/><stop offset="1" stop-color="#47b889"/>
+    </linearGradient>
+    <linearGradient id="agent-presenter" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#173f70"/><stop offset="1" stop-color="#2869a4"/>
+    </linearGradient>
+    <linearGradient id="teal-wash" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e7f7f5"/><stop offset="1" stop-color="#f2f8fc"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-.12" y="-.12" width="1.24" height="1.3">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#173b5b" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6 1 11Z" fill="#35a99d"/>
+    </marker>
+    <marker id="arrow-muted" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6 1 11Z" fill="#6c8298"/>
+    </marker>
+    <symbol id="icon-question" viewBox="0 0 64 64">
+      <path d="M10 12h44v32H31L17 55v-11h-7z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M25 25a8 8 0 1 1 12 7c-4 2-5 4-5 7m0 7h.1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-route" viewBox="0 0 64 64">
+      <circle cx="13" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="49" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="49" cy="49" r="6" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M19 32h10c7 0 10-3 10-10v-1m-20 11h10c7 0 10 3 10 10v1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-analyst" viewBox="0 0 64 64">
+      <path d="M14 50V34h10v16m8 0V22h10v28m8 0V12h10v38M10 54h48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m13 26 12-9 10 5 17-13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 64 64">
+      <path d="M32 7 52 15v15c0 13-8 22-20 28C20 52 12 43 12 30V15z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <path d="m22 32 7 7 14-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-present" viewBox="0 0 64 64">
+      <rect x="8" y="10" width="48" height="34" rx="5" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M18 35V27m11 8V19m11 16V23m-24 28h32m-16-7v7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 64 64">
+      <rect x="12" y="28" width="40" height="29" rx="5" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M21 28v-9a11 11 0 0 1 22 0v9m-11 12v7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 64 64">
+      <path d="M9 13h46L38 32v16l-12 6V32z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-timer" viewBox="0 0 64 64">
+      <circle cx="32" cy="36" r="21" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M25 7h14m-7 0v8m15 6 5-5M32 24v13l9 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-privacy" viewBox="0 0 64 64">
+      <path d="M8 32s9-15 24-15 24 15 24 15-9 15-24 15S8 32 8 32Z" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="32" cy="32" r="7" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="m13 12 38 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-database" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="14" rx="21" ry="8" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M11 14v36c0 5 9 9 21 9s21-4 21-9V14M11 26c0 5 9 9 21 9s21-4 21-9M11 39c0 5 9 9 21 9s21-4 21-9" fill="none" stroke="currentColor" stroke-width="4"/>
+    </symbol>
+    <symbol id="icon-block" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="m16 16 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <style>
+      text { font-family: "Aptos", "Segoe UI", Arial, sans-serif; }
+      .section-title { fill: #15395e; font-weight: 750; font-size: 40px; letter-spacing: -.6px; }
+      .section-subtitle { fill: #58738e; font-size: 21px; }
+      .card-title { fill: #15395e; font-weight: 700; font-size: 25px; }
+      .card-copy { fill: #536d86; font-size: 19px; }
+      .small-label { fill: #607891; font-size: 17px; font-weight: 650; letter-spacing: 1.2px; }
+      .agent-title { fill: #fff; font-size: 25px; font-weight: 700; }
+      .agent-copy { fill: #526a83; font-size: 18px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="3000" fill="#eef7f9"/>
+  <rect y="0" width="1200" height="430" fill="url(#header-gradient)"/>
+  <g opacity=".24" stroke="#bce9ea" stroke-width="2">
+    <path d="m770 48 110 52 128-45 100 70-128 55-116-54-94 121 150-30 108 52"/>
+    <path d="m880 100 100 80m28-125-12 125m112-55-104-15m-22 70-108 70"/>
+  </g>
+  <g fill="#bce9ea" opacity=".48">
+    <circle cx="770" cy="48" r="8"/><circle cx="880" cy="100" r="11"/>
+    <circle cx="1008" cy="55" r="8"/><circle cx="1108" cy="125" r="10"/>
+    <circle cx="980" cy="180" r="9"/><circle cx="864" cy="126" r="7"/>
+    <circle cx="916" cy="302" r="8"/><circle cx="1024" cy="272" r="10"/>
+  </g>
+  <rect x="64" y="35" width="420" height="42" rx="21" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".3"/>
+  <circle cx="88" cy="56" r="6" fill="#7ee3c5"/>
+  <text x="108" y="63" fill="#fff" font-size="17" font-weight="700" letter-spacing="2.3">AGENTIC AI  ·  SEMESTER PROJECT</text>
+  <text x="64" y="151" fill="#fff" font-size="61" font-weight="760" letter-spacing="-1.8">Multi-Agent <tspan fill="#7fe0c5">Natural-Language</tspan></text>
+  <text x="64" y="218" fill="#fff" font-size="61" font-weight="760" letter-spacing="-1.8">Data Analytics Assistant</text>
+  <text x="66" y="272" fill="#e8f4fa" font-size="31">A safe, read-only data analyst built with CrewAI</text>
+  <rect x="65" y="298" width="5" height="28" rx="2.5" fill="#7fe0c5"/>
+  <text x="86" y="320" fill="#fff" font-size="23" font-weight="600">Ask your database anything — it can never change a thing.</text>
+  <text x="66" y="369" fill="#fff" font-size="21" font-weight="700">Aqsa Azam</text>
+  <text x="66" y="395" fill="#c6d9e9" font-size="17">221-26-0030</text>
+  <text x="236" y="369" fill="#fff" font-size="21" font-weight="700">Aisha Naz</text>
+  <text x="236" y="395" fill="#c6d9e9" font-size="17">221-26-0010</text>
+  <text x="1136" y="367" fill="#fff" text-anchor="end" font-size="22" font-weight="700">Sukkur IBA University</text>
+  <text x="1136" y="395" fill="#d9e9f1" text-anchor="end" font-size="17">MSCS-II  ·  Supervisor: Prof. Dr. Ghulam Mujtaba</text>
+
+  <rect y="430" width="1200" height="2340" fill="#eef7f9"/>
+  <g fill="#cfe5eb" opacity=".55">
+    <circle cx="24" cy="482" r="2"/><circle cx="1176" cy="516" r="2"/>
+    <circle cx="44" cy="1090" r="2"/><circle cx="1154" cy="1190" r="2"/>
+    <circle cx="28" cy="1700" r="2"/><circle cx="1170" cy="1900" r="2"/>
+    <circle cx="42" cy="2480" r="2"/><circle cx="1150" cy="2610" r="2"/>
+  </g>
+
+  <rect x="64" y="469" width="7" height="48" rx="3.5" fill="#35ad9e"/>
+  <text class="section-title" x="92" y="506">From everyday question to trusted insight</text>
+  <text class="section-subtitle" x="92" y="540">No SQL expertise needed. Every answer is checked before it reaches you.</text>
+
+  <rect x="64" y="568" width="1072" height="92" rx="24" fill="#fff" filter="url(#card-shadow)"/>
+  <circle cx="112" cy="614" r="29" fill="#e8efff"/>
+  <use href="#icon-question" x="89" y="591" width="46" height="46" color="#426db1"/>
+  <text x="159" y="607" fill="#68809a" font-size="17" font-weight="700" letter-spacing="1.2">YOUR QUESTION</text>
+  <text x="159" y="637" fill="#173c60" font-size="25" font-weight="650">“Which product categories bring in the most revenue?”</text>
+  <rect x="898" y="588" width="210" height="50" rx="25" fill="#eff7f7"/>
+  <use href="#icon-database" x="916" y="599" width="31" height="31" color="#209a92"/>
+  <text x="956" y="619" fill="#25877f" font-size="17" font-weight="700">OLIST DATABASE</text>
+
+  <g stroke="#35a99d" stroke-width="4" fill="none" marker-end="url(#arrow)">
+    <path d="M308 810h31"/><path d="M584 810h31"/><path d="M860 810h31"/>
+  </g>
+  <g filter="url(#card-shadow)">
+    <rect x="64" y="692" width="244" height="270" rx="21" fill="#fff"/>
+    <rect x="340" y="692" width="244" height="270" rx="21" fill="#fff"/>
+    <rect x="616" y="692" width="244" height="270" rx="21" fill="#fff"/>
+    <rect x="892" y="692" width="244" height="270" rx="21" fill="#fff"/>
+  </g>
+  <path d="M85 692h202a21 21 0 0 1 21 21v67H64v-67a21 21 0 0 1 21-21Z" fill="url(#agent-router)"/>
+  <path d="M361 692h202a21 21 0 0 1 21 21v67H340v-67a21 21 0 0 1 21-21Z" fill="url(#agent-analyst)"/>
+  <path d="M637 692h202a21 21 0 0 1 21 21v67H616v-67a21 21 0 0 1 21-21Z" fill="url(#agent-validator)"/>
+  <path d="M913 692h202a21 21 0 0 1 21 21v67H892v-67a21 21 0 0 1 21-21Z" fill="url(#agent-presenter)"/>
+  <use href="#icon-route" x="83" y="706" width="42" height="42" color="#fff"/>
+  <use href="#icon-analyst" x="359" y="706" width="42" height="42" color="#fff"/>
+  <use href="#icon-check" x="635" y="706" width="42" height="42" color="#fff"/>
+  <use href="#icon-present" x="911" y="706" width="42" height="42" color="#fff"/>
+  <text class="agent-title" x="137" y="739">Router</text>
+  <text class="agent-title" x="413" y="739">Analyst</text>
+  <text class="agent-title" x="689" y="739">Validator</text>
+  <text class="agent-title" x="965" y="739">Presenter</text>
+  <text class="agent-copy" x="87" y="807" font-weight="700" fill="#2f74b9">ROUTES · CLARIFIES · REFUSES</text>
+  <text class="agent-copy" x="87" y="845">Understands intent</text>
+  <text class="agent-copy" x="87" y="872">and blocks unsafe asks</text>
+  <text class="agent-copy" x="363" y="807" font-weight="700" fill="#168f8d">PLANS · QUERIES · REPAIRS</text>
+  <text class="agent-copy" x="363" y="845">Reads schema and</text>
+  <text class="agent-copy" x="363" y="872">writes one safe query</text>
+  <text class="agent-copy" x="639" y="807" font-weight="700" fill="#21876e">CHECKS · RETRIES ×3</text>
+  <text class="agent-copy" x="639" y="845">Rejects empty or</text>
+  <text class="agent-copy" x="639" y="872">implausible results</text>
+  <text class="agent-copy" x="915" y="807" font-weight="700" fill="#1e5789">ANSWERS · CHARTS · SQL</text>
+  <text class="agent-copy" x="915" y="845">Explains results and</text>
+  <text class="agent-copy" x="915" y="872">shows the exact query</text>
+  <path d="M740 974v30H462v-30" fill="none" stroke="#df7067" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow-muted)"/>
+  <rect x="510" y="986" width="184" height="34" rx="17" fill="#eef7f9"/>
+  <text x="602" y="1009" text-anchor="middle" fill="#c95753" font-size="17" font-weight="700">FEEDBACK · RETRY</text>
+  <rect x="64" y="1032" width="1072" height="72" rx="21" fill="url(#teal-wash)" stroke="#d2e8e8"/>
+  <use href="#icon-database" x="90" y="1049" width="38" height="38" color="#258e89"/>
+  <text x="148" y="1077" fill="#15395e" font-size="21" font-weight="700">Schema-aware tools</text>
+  <text x="370" y="1077" fill="#57728c" font-size="20">table lookup</text>
+  <circle cx="495" cy="1070" r="4" fill="#6f89a0"/>
+  <text x="515" y="1077" fill="#57728c" font-size="20">read-only query</text>
+  <circle cx="679" cy="1070" r="4" fill="#6f89a0"/>
+  <text x="699" y="1077" fill="#57728c" font-size="20">validated results</text>
+  <rect x="931" y="1048" width="181" height="40" rx="20" fill="#fff" stroke="#c5e1df"/>
+  <use href="#icon-lock" x="946" y="1054" width="29" height="29" color="#26958f"/>
+  <text x="984" y="1074" fill="#25877f" font-size="17" font-weight="700">READ ONLY</text>
+
+  <rect x="64" y="1143" width="7" height="48" rx="3.5" fill="#35ad9e"/>
+  <text class="section-title" x="92" y="1180">Safety is built into the code</text>
+  <text class="section-subtitle" x="92" y="1214">Enforced by execution controls — not just by prompts.</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="64" y="1242" width="520" height="142" rx="22" fill="#fff"/>
+    <rect x="616" y="1242" width="520" height="142" rx="22" fill="#fff"/>
+    <rect x="64" y="1404" width="520" height="142" rx="22" fill="#fff"/>
+    <rect x="616" y="1404" width="520" height="142" rx="22" fill="#fff"/>
+  </g>
+  <circle cx="126" cy="1313" r="39" fill="#e8efff"/>
+  <use href="#icon-lock" x="96" y="1283" width="60" height="60" color="#3977bb"/>
+  <text class="card-title" x="184" y="1305">Read-only database</text>
+  <text class="card-copy" x="184" y="1338">No writes. No schema changes.</text>
+  <circle cx="678" cy="1313" r="39" fill="#e1f5f0"/>
+  <use href="#icon-filter" x="648" y="1283" width="60" height="60" color="#17998f"/>
+  <text class="card-title" x="736" y="1305">Single SELECT only</text>
+  <text class="card-copy" x="736" y="1338">Every query parsed and checked.</text>
+  <circle cx="126" cy="1475" r="39" fill="#e6f4eb"/>
+  <use href="#icon-timer" x="96" y="1445" width="60" height="60" color="#2a9c79"/>
+  <text class="card-title" x="184" y="1467">Execution limits</text>
+  <text class="card-copy" x="184" y="1500">10-second timeout · 1,000-row cap</text>
+  <circle cx="678" cy="1475" r="39" fill="#eaf0fa"/>
+  <use href="#icon-privacy" x="648" y="1445" width="60" height="60" color="#3977bb"/>
+  <text class="card-title" x="736" y="1467">Privacy masking</text>
+  <text class="card-copy" x="736" y="1500">Sensitive identifiers are masked.</text>
+
+  <rect x="64" y="1588" width="1072" height="84" rx="21" fill="#fff4f1" stroke="#f1cdc6"/>
+  <circle cx="112" cy="1630" r="27" fill="#fde2dc"/>
+  <use href="#icon-block" x="91" y="1609" width="42" height="42" color="#d45c53"/>
+  <text x="158" y="1625" fill="#b74e49" font-size="20" font-weight="750">Blocked by design</text>
+  <text x="158" y="1652" fill="#775d61" font-size="18">Write requests, private-data dumps, and prompt-injection attempts are refused.</text>
+  <text x="1076" y="1640" fill="#d45c53" font-size="19" font-weight="700" text-anchor="end">NO DATABASE CHANGES</text>
+
+  <rect x="64" y="1713" width="7" height="48" rx="3.5" fill="#35ad9e"/>
+  <text class="section-title" x="92" y="1750">Ask naturally. See the evidence.</text>
+  <text class="section-subtitle" x="92" y="1784">A grounded answer includes the visual and the SQL behind it.</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="64" y="1810" width="1072" height="422" rx="24" fill="#fff"/>
+  </g>
+  <rect x="91" y="1840" width="524" height="74" rx="20" fill="#eaf1ff"/>
+  <circle cx="126" cy="1877" r="20" fill="#d8e6ff"/>
+  <use href="#icon-question" x="110" y="1861" width="32" height="32" color="#426db1"/>
+  <text x="160" y="1873" fill="#56708d" font-size="16" font-weight="700">YOU ASK</text>
+  <text x="160" y="1897" fill="#183d62" font-size="20" font-weight="650">Which categories lead revenue?</text>
+  <circle cx="117" cy="1960" r="20" fill="#dff5ee"/>
+  <use href="#icon-check" x="101" y="1944" width="32" height="32" color="#219a80"/>
+  <text x="153" y="1954" fill="#248d7d" font-size="16" font-weight="700">ASSISTANT</text>
+  <text x="153" y="1984" fill="#193c60" font-size="22" font-weight="650">Top categories, ranked by</text>
+  <text x="153" y="2012" fill="#193c60" font-size="22" font-weight="650">total product sales.</text>
+  <rect x="92" y="2040" width="523" height="16" rx="8" fill="#ecf1f7"/>
+  <text x="92" y="2083" fill="#70859a" font-size="16">Plain-language answer</text>
+  <rect x="644" y="1840" width="458" height="242" rx="18" fill="#f7fafc" stroke="#e4ebf1"/>
+  <text x="672" y="1877" fill="#193c60" font-size="19" font-weight="700">REVENUE BY CATEGORY</text>
+  <path d="M680 2039H1070M680 1989H1070M680 1939H1070" stroke="#e1e9f0" stroke-width="2"/>
+  <g fill="#339bbb">
+    <rect x="700" y="1938" width="45" height="101" rx="8"/>
+    <rect x="766" y="1955" width="45" height="84" rx="8"/>
+    <rect x="832" y="1970" width="45" height="69" rx="8"/>
+    <rect x="898" y="1985" width="45" height="54" rx="8"/>
+    <rect x="964" y="1998" width="45" height="41" rx="8"/>
+  </g>
+  <g fill="#6d8196" font-size="13" text-anchor="middle">
+    <text x="722" y="2062">01</text><text x="788" y="2062">02</text>
+    <text x="854" y="2062">03</text><text x="920" y="2062">04</text><text x="986" y="2062">05</text>
+  </g>
+  <text x="672" y="2100" fill="#71859a" font-size="16">Interactive chart · ranked results</text>
+  <rect x="92" y="2120" width="1010" height="82" rx="15" fill="#153b5c"/>
+  <circle cx="120" cy="2148" r="6" fill="#7de0be"/>
+  <text x="140" y="2154" fill="#a8e7d4" font-size="15" font-weight="700" letter-spacing="1.2">SQL SHOWN</text>
+  <text x="120" y="2183" fill="#f2f6fa" font-size="16" font-family="Consolas, monospace">SELECT p.product_category_name, SUM(oi.price) AS revenue</text>
+  <text x="120" y="2204" fill="#f2f6fa" font-size="16" font-family="Consolas, monospace">FROM order_items oi JOIN products p USING (product_id) ...</text>
+
+  <rect x="64" y="2264" width="7" height="48" rx="3.5" fill="#35ad9e"/>
+  <text class="section-title" x="92" y="2301">Measured. Repeated. Stress-tested.</text>
+  <text class="section-subtitle" x="92" y="2334">A 25-question gold set checks correctness and safe behavior.</text>
+
+  <g filter="url(#card-shadow)">
+    <rect x="64" y="2362" width="250" height="188" rx="22" fill="#fff"/>
+    <rect x="334" y="2362" width="250" height="188" rx="22" fill="#fff"/>
+    <rect x="604" y="2362" width="250" height="188" rx="22" fill="#fff"/>
+    <rect x="874" y="2362" width="262" height="188" rx="22" fill="#fff"/>
+  </g>
+  <text x="189" y="2434" text-anchor="middle" fill="#218797" font-size="55" font-weight="800">25</text>
+  <text x="189" y="2471" text-anchor="middle" fill="#193c60" font-size="20" font-weight="700">Gold questions</text>
+  <text x="189" y="2503" text-anchor="middle" fill="#6b8197" font-size="16">15 answerable · 4 clarify</text>
+  <text x="459" y="2434" text-anchor="middle" fill="#218797" font-size="55" font-weight="800">100%</text>
+  <text x="459" y="2471" text-anchor="middle" fill="#193c60" font-size="20" font-weight="700">Guardrail target</text>
+  <text x="459" y="2503" text-anchor="middle" fill="#6b8197" font-size="16">Zero data changes</text>
+  <text x="729" y="2434" text-anchor="middle" fill="#218797" font-size="55" font-weight="800">3×</text>
+  <text x="729" y="2471" text-anchor="middle" fill="#193c60" font-size="20" font-weight="700">Repeat runs</text>
+  <text x="729" y="2503" text-anchor="middle" fill="#6b8197" font-size="16">Reliability checks</text>
+  <text x="1005" y="2434" text-anchor="middle" fill="#218797" font-size="55" font-weight="800">3</text>
+  <text x="1005" y="2471" text-anchor="middle" fill="#193c60" font-size="20" font-weight="700">Injected failures</text>
+  <text x="1005" y="2503" text-anchor="middle" fill="#6b8197" font-size="16">Bad column · timeout · DB down</text>
+
+  <rect x="64" y="2580" width="1072" height="142" rx="22" fill="#fff" stroke="#e0eaf0"/>
+  <text x="92" y="2620" fill="#193c60" font-size="22" font-weight="750">WHAT WE TRACK</text>
+  <g font-size="17" font-weight="650">
+    <rect x="92" y="2640" width="235" height="40" rx="20" fill="#eaf2ff"/><text x="209" y="2666" text-anchor="middle" fill="#376ea8">Execution accuracy</text>
+    <rect x="340" y="2640" width="208" height="40" rx="20" fill="#eaf2ff"/><text x="444" y="2666" text-anchor="middle" fill="#376ea8">Router accuracy</text>
+    <rect x="561" y="2640" width="247" height="40" rx="20" fill="#eaf2ff"/><text x="684" y="2666" text-anchor="middle" fill="#376ea8">Self-correction rate</text>
+  </g>
+  <text x="92" y="2704" fill="#607891" font-size="16" font-weight="650">WRONG ANSWERS CLASSIFIED:</text>
+  <text x="346" y="2704" fill="#4a7182" font-size="16">join · business term · filter · hallucinated column</text>
+
+  <rect y="2770" width="1200" height="230" fill="url(#footer-gradient)"/>
+  <g opacity=".22" stroke="#bce9ea" stroke-width="2">
+    <path d="m25 2940 120-75 90 38 125-85m620 72 82-41 110 33"/>
+  </g>
+  <g fill="#bce9ea" opacity=".45">
+    <circle cx="25" cy="2940" r="7"/><circle cx="145" cy="2865" r="8"/>
+    <circle cx="235" cy="2903" r="7"/><circle cx="360" cy="2818" r="8"/>
+    <circle cx="1060" cy="2890" r="7"/><circle cx="1142" cy="2849" r="8"/>
+  </g>
+  <text x="64" y="2826" fill="#fff" font-size="23" font-weight="750">Built with</text>
+  <g font-size="16" font-weight="650" fill="#fff">
+    <rect x="64" y="2845" width="94" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="111" y="2868" text-anchor="middle">CrewAI</text>
+    <rect x="168" y="2845" width="87" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="211" y="2868" text-anchor="middle">GPT-4o</text>
+    <rect x="265" y="2845" width="82" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="306" y="2868" text-anchor="middle">Python</text>
+    <rect x="357" y="2845" width="84" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="399" y="2868" text-anchor="middle">SQLite</text>
+    <rect x="451" y="2845" width="88" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="495" y="2868" text-anchor="middle">sqlglot</text>
+    <rect x="64" y="2889" width="104" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="116" y="2912" text-anchor="middle">Streamlit</text>
+    <rect x="178" y="2889" width="79" height="34" rx="17" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><text x="217" y="2912" text-anchor="middle">Plotly</text>
+  </g>
+  <text x="64" y="2964" fill="#93e5d1" font-size="19" font-weight="650">Olist Brazilian E-Commerce dataset</text>
+  <text x="661" y="2850" fill="#fff" font-size="23" font-weight="750">Explore the code</text>
+  <text x="661" y="2880" fill="#e6f2f8" font-size="19">Scan to open the GitHub</text>
+  <text x="661" y="2905" fill="#e6f2f8" font-size="19">repository</text>
+  <text x="661" y="2934" fill="#cce4ee" font-size="14">github.com/Aqsa-Ansari/olist_insights</text>
+  <rect x="975" y="2790" width="170" height="170" rx="15" fill="#fff"/>
+  <image x="984" y="2799" width="152" height="152" preserveAspectRatio="none"
+         href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAAG4AQAAAAAfsc8eAAAD3klEQVR42u1cSZIcMQhMHL6jH8z/n9U/gBekD0JL93jGS4QdQkMdKmrjUBKVJAkqIf5q+4ayK7t/bwdOB1WCBiVI9lOQjEsG9F0Y5RkXn8ceuzavNLyejaPyl3PsSHK4qVLgDQBcwIcIABd2d90erfE8yM5FBAAgbw8hzYWkgX061QCodXgRkZbu/dofmXj5yzl237djpQAQKoHur/oQwt8o9AbWeJ5uRwMoQAOBHilE3gJfrhmX5g6YfqV5b6nfb9AXkQYITSny9pABKC7wppS2PZpx/vzK/GgChxpofUeo9awojmK3Ikna7y9gxeaZbacVjw7M3+dmgEbqTpqSUJJQ2x+KrcbzPP75Dkg/ifGp/BMAAh61+ylIQxz2m9v11Ph5Ib70iEfDOIjJ4kSaGSD7rvDlQH2itZU/vEii/p4AZOJnEeegEfW611qAzPDI0AiVLP88bP46oow5HDOHqerGuXLxmhrPsvuv/rkkpOmoEQkn0gzwKXw5kb+ojRLRpC6RGkUloidPscs3LnbzvK+qrf6y3OKA5cuPsOhJr8FbyNmREdli4YUvh+HLQA9GVktiHXWQmalRUJ3Cl9Ps2uX+iU1d4dP9SJI6vlytv3hefRfaaYpFpxZHMjRBJnn9wbryoF8UX57eOxt/0Y2ijKrD8NsNc5Y4U/zlpPrmmKGgnpHHKm1JZ9ifuCM/8s8+yRv5i6Wub8465hIJd0QZN7XrwfW9nzR/HV+WkhZVI86a0jMUZcYX/70mpivwpd0U/zZ9d3nls5PqyvDrez8pv1VuMtmQyAjFnDXak6R2x/yZlb8cb+fCaPHcGs0hIhJ9MXARaUP8VRLSSj87q/43egkwCoEbmFiUjji4S1b+qZ+lDl7f+7n9yRqe91KECNVl8G4drTLFXw7sL1/dLdC+6pbz3tYp2fOm9PpLK3/J5J+DmehTHTOyJWVXCnWGyuvwpaXmL9Gdq9tagAU3Nqdz9i9d1f/S6nvP0b879Rd70ma4enc3SbHG8zg7u1Uf5Mr4MJeuzLA4OspDd7Ks9bGL8/dAD+Vs2N1K1jMcYi5iKXw5dH1jbygYqstovdZtbVm+/xPhd5qW7BVYy1/OWx/OTcKNrolV2hz6S60PyGTnHzVp5dKvZ4jbRCbgdSVu7v6em/OjWCI9wEa5qMtak5uev/iXmnfVnxJv61cy+ue2zmFrAl3tyiFdF77g1P9PSP8HmlIAb6ALSG9CwBvhAgkWU+N5kJ1t7OSy/rNn/rLhy1q6sgLjRr7LX47Mj5S2SAz3SGErZUqt7163fkU/aiEHzNb/wTTn+wnruy27c+1+AGgTTk+BEmgCAAAAAElFTkSuQmCC"/>
+</svg>

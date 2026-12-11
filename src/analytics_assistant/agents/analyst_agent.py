@@ -35,17 +35,19 @@ def build_analyst_agent(llm: LLM | None = None) -> Agent:
     return Agent(
         role="Senior SQL & E-Commerce Data Analyst",
         goal=(
-            "Explore the Olist SQLite schema accurately, write safe read-only SELECT queries "
+            "Explore the connected SQLite schema accurately, write safe read-only SELECT queries "
             "(including joins, CTEs, and window functions), self-correct any SQL errors, and "
             "apply whitelisted statistical analysis when required."
         ),
         backstory=(
-            "You are a meticulous data analyst working on a read-only SQLite Olist database. "
-            "You NEVER guess table or column names: you inspect tables with `describe_table` "
-            "and check KPI definitions with `lookup_data_dictionary` before writing SQL. "
+            "You are a meticulous data analyst working on the user's read-only SQLite database. "
+            "You NEVER guess table or column names: inspect the connected schema with `describe_table` "
+            "before writing SQL. Use `lookup_data_dictionary` only when its Olist business definitions "
+            "match the connected data; otherwise rely on the inspected schema and ask for clarification "
+            "rather than assuming domain-specific meanings. "
             "You write valid SQLite syntax (using strftime for dates, julianday for date diffs, "
-            "WITH CTEs, and window functions). You avoid double-counting when joining order_items "
-            "with order_payments by pre-aggregating when needed. If `run_sql` returns an error or "
+            "WITH CTEs, and window functions). Avoid double-counting when joins multiply rows. "
+            "If `run_sql` returns an error or "
             "Validator provides feedback, you inspect the message and repair the SQL."
         ),
         tools=[describe_table, lookup_data_dictionary, run_sql, analyze_results],
@@ -74,11 +76,11 @@ def build_analyst_task(
 
     return Task(
         description=(
-            f"Answer this analytics question using the Olist SQLite database:\n"
+            f"Answer this analytics question using the connected SQLite database:\n"
             f"Question: {question}\n"
             f"{retry_block}\n"
             "Workflow:\n"
-            "1. Use `lookup_data_dictionary` and `describe_table` to verify exact table/column names and join keys.\n"
+            "1. Use `describe_table` to verify exact table/column names and join keys. Consult the Olist data dictionary only when relevant.\n"
             "2. Write a single read-only SELECT (or WITH ... SELECT) SQLite query and run it with `run_sql`.\n"
             "3. If `run_sql` returns an error, inspect the error and fix the SQL.\n"
             "4. If the question asks for correlation, percentiles, moving average, pivot, or growth rate, "

@@ -31,7 +31,11 @@ from analytics_assistant.agents.validator_agent import (
     build_validator_task,
 )
 from analytics_assistant.config import Settings, get_settings
-from analytics_assistant.db.connection import DatabaseUnavailableError
+from analytics_assistant.db.connection import (
+    DatabaseUnavailableError,
+    reset_current_database_path,
+    set_current_database_path,
+)
 from analytics_assistant.guardrails.input_guardrail import check_input_guardrail
 from analytics_assistant.guardrails.output_guardrail import (
     OutputGuardrailError,
@@ -240,8 +244,8 @@ class AnalyticsFlow(Flow[AnalyticsFlowState]):
         # Check database availability early before spending LLM tokens on SQL
         if not self.settings.db_path.exists():
             msg = (
-                f"The Olist SQLite database is currently unavailable at '{self.settings.db_path}'. "
-                "Please build it using `python scripts/build_db.py`."
+                f"The connected SQLite database is unavailable at '{self.settings.db_path}'. "
+                "Reconnect to a readable database and try again."
             )
             self.state.route_decision = "refuse"
             self.state.route_reason = "Database unavailable."
@@ -408,6 +412,9 @@ def run_analytics_query(
     """Execute the full CrewAI AnalyticsFlow for a single user turn and return final state."""
     trace = RunTrace()
     token = set_current_trace(trace)
+    database_token = set_current_database_path(
+        (settings or get_settings()).db_path
+    )
     start_ts = time.perf_counter()
 
     try:
@@ -422,3 +429,4 @@ def run_analytics_query(
         return flow.state
     finally:
         reset_current_trace(token)
+        reset_current_database_path(database_token)

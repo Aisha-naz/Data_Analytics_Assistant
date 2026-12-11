@@ -1,4 +1,4 @@
-"""Database connection and Olist data dictionary package."""
+"""Read-only SQLite connection and optional Olist data dictionary package."""
 
 from analytics_assistant.db.connection import (
     DatabaseExecutionError,

@@ -25,7 +25,7 @@ class Settings:
     )
     db_path: Path = field(
         default_factory=lambda: _resolve_db_path(
-            os.getenv("OLIST_DB_PATH", "data/olist.db")
+            os.getenv("DATABASE_PATH", os.getenv("OLIST_DB_PATH", "data/olist.db"))
         )
     )
     sql_timeout_seconds: int = field(
